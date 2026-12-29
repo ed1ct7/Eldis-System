@@ -1,0 +1,138 @@
+import { system } from "./generated.js";
+export { system };
+export type Preset = keyof typeof system.presets;
+export type Accent = keyof typeof system.accents | "auto";
+export type Density = keyof typeof system.density;
+export interface Appearance {
+    version: 1;
+    preset: Preset;
+    density: Density;
+    accent: Accent;
+    radius: 4 | 6 | 8;
+    blur: number;
+    transparency: boolean;
+    motion: boolean;
+}
+export declare const defaults: Readonly<Appearance>;
+export declare function parseTheme(value: unknown): Appearance;
+export declare function resolve(t: Appearance, env?: {
+    forcedColors?: boolean;
+    reduceTransparency?: boolean;
+    reduceMotion?: boolean;
+}): {
+    preset: "glass" | "graphite" | "porcelain" | "oled" | "contrast";
+    palette: {
+        readonly name: "Стекло";
+        readonly light: false;
+        readonly glass: true;
+        readonly canvas: "#131C28";
+        readonly paper: "#1D2938";
+        readonly rail: "#111D30";
+        readonly control: "#253345";
+        readonly hover: "#314359";
+        readonly text: "#F3F8FF";
+        readonly sub: "#BAC9DE";
+        readonly edge: "#344256";
+        readonly outline: "#778BA5";
+        readonly ok: "#73E2AD";
+        readonly warn: "#FFD085";
+        readonly danger: "#FF9B9F";
+        readonly defaultAccent: "aqua";
+    } | {
+        readonly name: "Графит";
+        readonly light: false;
+        readonly glass: false;
+        readonly canvas: "#1C1F25";
+        readonly paper: "#24282E";
+        readonly rail: "#16181D";
+        readonly control: "#2A3039";
+        readonly hover: "#343C48";
+        readonly text: "#F6F7F9";
+        readonly sub: "#C0C7D2";
+        readonly edge: "#3B404A";
+        readonly outline: "#858D9C";
+        readonly ok: "#75DEAA";
+        readonly warn: "#FFCA7A";
+        readonly danger: "#FF9DA5";
+        readonly defaultAccent: "blue";
+    } | {
+        readonly name: "Фарфор";
+        readonly light: true;
+        readonly glass: false;
+        readonly canvas: "#FCFCFD";
+        readonly paper: "#F5F6F9";
+        readonly rail: "#EEF1F5";
+        readonly control: "#FFFFFF";
+        readonly hover: "#E4EAF2";
+        readonly text: "#192338";
+        readonly sub: "#495970";
+        readonly edge: "#D7DFE7";
+        readonly outline: "#728199";
+        readonly ok: "#086744";
+        readonly warn: "#834800";
+        readonly danger: "#B0203D";
+        readonly defaultAccent: "blue";
+    } | {
+        readonly name: "OLED";
+        readonly light: false;
+        readonly glass: false;
+        readonly canvas: "#000000";
+        readonly paper: "#101013";
+        readonly rail: "#08080B";
+        readonly control: "#15151A";
+        readonly hover: "#24242E";
+        readonly text: "#F8F9FF";
+        readonly sub: "#BFC1D2";
+        readonly edge: "#303039";
+        readonly outline: "#828698";
+        readonly ok: "#70E8A6";
+        readonly warn: "#FFCF82";
+        readonly danger: "#FF9FAC";
+        readonly defaultAccent: "violet";
+    } | {
+        readonly name: "Контраст";
+        readonly light: false;
+        readonly glass: false;
+        readonly canvas: "#000000";
+        readonly paper: "#000000";
+        readonly rail: "#000000";
+        readonly control: "#000000";
+        readonly hover: "#181818";
+        readonly text: "#FFFFFF";
+        readonly sub: "#FFFFFF";
+        readonly edge: "#FFFFFF";
+        readonly outline: "#FFFFFF";
+        readonly ok: "#A2FFB8";
+        readonly warn: "#FFFF88";
+        readonly danger: "#FFABAB";
+        readonly defaultAccent: "amber";
+    };
+    accent: "#67E5D2" | "#006B62" | "#8BB9FF" | "#1559B3" | "#BBA2FF" | "#6743B3" | "#FFC876" | "#854A04" | "#FF9DB8" | "#A42C5D";
+    onAccent: string;
+    metrics: {
+        readonly control: 34;
+        readonly row: 56;
+        readonly gutter: 24;
+        readonly gap: 8;
+        readonly inline: 12;
+    } | {
+        readonly control: 28;
+        readonly row: 44;
+        readonly gutter: 16;
+        readonly gap: 8;
+        readonly inline: 8;
+    };
+    glass: boolean;
+    motion: boolean;
+};
+export declare function attributes(input: Appearance): {
+    readonly "data-ws-preset": "glass" | "graphite" | "porcelain" | "oled" | "contrast";
+    readonly "data-ws-density": "normal" | "compact";
+    readonly "data-ws-radius": 4 | 8 | 6;
+    readonly "data-ws-accent": Accent;
+    readonly "data-ws-blur": number;
+    readonly "data-ws-material": "glass" | "solid";
+    readonly "data-ws-motion": "on" | "off";
+};
+export declare function applyTheme(element: HTMLElement, t: Appearance): () => void;
+export declare function contrast(a: string, b: string): number;

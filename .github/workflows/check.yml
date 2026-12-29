@@ -1,0 +1,23 @@
+name: Check design system
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: rustup component add rustfmt
+      - run: npm ci
+      - run: node scripts/generate.mjs --check
+      - run: npm run verify
+      - run: git diff --exit-code -- src/generated.css src/generated.ts native/src/generated.rs tokens dist studio.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: UI-screenshots
+          path: test-results/*.png

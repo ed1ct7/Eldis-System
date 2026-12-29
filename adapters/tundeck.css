@@ -1,0 +1,58 @@
+/* Load after TunDeck styles. Opt in on the same element as attributes(theme). */
+[data-ws-app="tundeck"][data-ws-preset] {
+  --bg: var(--ws-canvas);
+  --bg-sidebar: var(--ws-rail);
+  --surface: var(--ws-paper);
+  --surface-2: var(--ws-control-bg);
+  --surface-raised: var(--ws-paper);
+  --input-bg: var(--ws-control-bg);
+  --border: var(--ws-edge);
+  --border-strong: var(--ws-outline);
+  --text: var(--ws-text);
+  --text-muted: var(--ws-sub);
+  --text-faint: var(--ws-sub);
+  --accent: var(--ws-accent);
+  --accent-hover: color-mix(in srgb, var(--ws-accent) 85%, var(--ws-text));
+  --accent-text: var(--ws-on-accent);
+  --accent-soft: var(--ws-tint);
+  --good: var(--ws-ok);
+  --warn: var(--ws-warn);
+  --danger: var(--ws-danger);
+  --idle: var(--ws-sub);
+  --focus: var(--ws-accent);
+  --good-soft: color-mix(in srgb, var(--ws-ok) 11%, var(--ws-canvas));
+  --warn-soft: color-mix(in srgb, var(--ws-warn) 11%, var(--ws-canvas));
+  --danger-soft: color-mix(in srgb, var(--ws-danger) 11%, var(--ws-canvas));
+  --idle-soft: var(--ws-paper);
+  --radius-s: calc(var(--ws-radius) - 2px);
+  --radius: var(--ws-radius);
+  --radius-l: var(--ws-panel-radius);
+  --text-xs: var(--ws-font-caption);
+  --text-m: var(--ws-font-body);
+  --font: var(--ws-font);
+}
+[data-ws-app="tundeck"][data-ws-preset] .sidebar {
+  background: var(--ws-material-color);
+  backdrop-filter: var(--ws-filter);
+}
+[data-ws-app="tundeck"][data-ws-preset]
+  :is(
+    .btn,
+    select,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"]
+  ) {
+  height: var(--ws-control);
+  border-radius: var(--ws-radius);
+  gap: var(--ws-gap);
+}
+[data-ws-app="tundeck"][data-ws-preset] .btn-icon {
+  width: var(--ws-control);
+}
+[data-ws-app="tundeck"][data-ws-preset] .btn-sm {
+  height: var(--ws-small);
+}
+[data-ws-app="tundeck"][data-ws-preset] .btn-sm.btn-icon {
+  width: var(--ws-small);
+}

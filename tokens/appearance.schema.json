@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "wskit appearance v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "preset": {
+      "enum": [
+        "glass",
+        "graphite",
+        "porcelain",
+        "oled",
+        "contrast"
+      ]
+    },
+    "density": {
+      "enum": [
+        "normal",
+        "compact"
+      ]
+    },
+    "accent": {
+      "enum": [
+        "auto",
+        "aqua",
+        "blue",
+        "violet",
+        "amber",
+        "rose"
+      ]
+    },
+    "radius": {
+      "enum": [
+        4,
+        6,
+        8
+      ]
+    },
+    "blur": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 48
+    },
+    "transparency": {
+      "type": "boolean"
+    },
+    "motion": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "version",
+    "preset",
+    "density",
+    "accent",
+    "radius",
+    "blur",
+    "transparency",
+    "motion"
+  ]
+}

@@ -1,0 +1,52 @@
+/* Import after app styles. Apply on the document root so portals inherit the same values. */
+[data-ws-app="linqtab"][data-ws-preset] {
+  --color-bg: var(--ws-canvas);
+  --color-bg-card: var(--ws-paper);
+  --color-bg-input: var(--ws-control-bg);
+  --color-bg-hover: var(--ws-hover);
+  --color-bg-sidebar: var(--ws-rail);
+  --color-text: var(--ws-text);
+  --color-text-muted: var(--ws-sub);
+  --color-border: var(--ws-edge);
+  --color-border-strong: var(--ws-outline);
+  --color-surface: var(--ws-paper);
+  --color-surface-strong: var(--ws-control-bg);
+  --color-primary: var(--ws-accent);
+  --color-primary-hover: color-mix(
+    in srgb,
+    var(--ws-accent) 85%,
+    var(--ws-text)
+  );
+  --color-warning: var(--ws-warn);
+  --color-danger: var(--ws-danger);
+  --color-success: var(--ws-ok);
+  --background: var(--ws-canvas);
+  --foreground: var(--ws-text);
+  --card: var(--ws-paper);
+  --card-foreground: var(--ws-text);
+  --brand: var(--ws-accent);
+  --primary-foreground: var(--ws-on-accent);
+  --ring: var(--ws-accent);
+  --input: var(--ws-outline);
+  --edge: var(--ws-edge);
+  --popover: var(--ws-paper);
+  --popover-foreground: var(--ws-text);
+  --muted: var(--ws-paper);
+  --muted-foreground: var(--ws-sub);
+  --accent: var(--ws-hover);
+  --accent-foreground: var(--ws-text);
+  --secondary: var(--ws-control-bg);
+  --secondary-foreground: var(--ws-text);
+  --control-radius: var(--ws-radius);
+  --radius: var(--ws-radius);
+  --control-h-default: var(--ws-control);
+  --control-h: var(--ws-control);
+  --control-h-compact: var(--ws-small);
+  --control-h-large: var(--ws-large);
+  --control-inline-gap: var(--ws-gap);
+  --control-padding-inline-default: var(--ws-inline);
+  --font-size-control: var(--ws-font-body);
+  --glass-bg: var(--ws-material-color);
+  --glass-bg-dense: var(--ws-paper);
+  --glass-blur: var(--ws-filter);
+}

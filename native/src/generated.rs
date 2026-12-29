@@ -1,0 +1,198 @@
+// Generated from tokens/system.json by npm run generate.
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Preset {
+    Glass,
+    Graphite,
+    Porcelain,
+    Oled,
+    Contrast,
+}
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Accent {
+    Auto,
+    Aqua,
+    Blue,
+    Violet,
+    Amber,
+    Rose,
+}
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum Density {
+    Normal,
+    Compact,
+}
+impl Default for Appearance {
+    fn default() -> Self {
+        Self {
+            version: 1,
+            preset: Preset::Glass,
+            density: Density::Normal,
+            accent: Accent::Auto,
+            radius: 6,
+            blur: 28,
+            transparency: true,
+            motion: true,
+        }
+    }
+}
+impl Density {
+    pub const fn metrics(self) -> Metrics {
+        match self {
+            Self::Normal => Metrics {
+                control: 34,
+                row: 56,
+                gutter: 24,
+                gap: 8,
+                inline: 12,
+            },
+            Self::Compact => Metrics {
+                control: 28,
+                row: 44,
+                gutter: 16,
+                gap: 8,
+                inline: 8,
+            },
+        }
+    }
+}
+impl Preset {
+    pub const fn colors(self, accent: Accent) -> Palette {
+        match self {
+            Self::Glass => Palette {
+                canvas: Color(0x131C28),
+                paper: Color(0x1D2938),
+                rail: Color(0x111D30),
+                control: Color(0x253345),
+                hover: Color(0x314359),
+                text: Color(0xF3F8FF),
+                sub: Color(0xBAC9DE),
+                edge: Color(0x344256),
+                outline: Color(0x778BA5),
+                ok: Color(0x73E2AD),
+                warn: Color(0xFFD085),
+                danger: Color(0xFF9B9F),
+                light: false,
+                glass: true,
+                on_accent: Color(0x091320),
+                accent: match accent {
+                    Accent::Auto => Color(0x67E5D2),
+                    Accent::Aqua => Color(0x67E5D2),
+                    Accent::Blue => Color(0x8BB9FF),
+                    Accent::Violet => Color(0xBBA2FF),
+                    Accent::Amber => Color(0xFFC876),
+                    Accent::Rose => Color(0xFF9DB8),
+                },
+            },
+            Self::Graphite => Palette {
+                canvas: Color(0x1C1F25),
+                paper: Color(0x24282E),
+                rail: Color(0x16181D),
+                control: Color(0x2A3039),
+                hover: Color(0x343C48),
+                text: Color(0xF6F7F9),
+                sub: Color(0xC0C7D2),
+                edge: Color(0x3B404A),
+                outline: Color(0x858D9C),
+                ok: Color(0x75DEAA),
+                warn: Color(0xFFCA7A),
+                danger: Color(0xFF9DA5),
+                light: false,
+                glass: false,
+                on_accent: Color(0x091320),
+                accent: match accent {
+                    Accent::Auto => Color(0x8BB9FF),
+                    Accent::Aqua => Color(0x67E5D2),
+                    Accent::Blue => Color(0x8BB9FF),
+                    Accent::Violet => Color(0xBBA2FF),
+                    Accent::Amber => Color(0xFFC876),
+                    Accent::Rose => Color(0xFF9DB8),
+                },
+            },
+            Self::Porcelain => Palette {
+                canvas: Color(0xFCFCFD),
+                paper: Color(0xF5F6F9),
+                rail: Color(0xEEF1F5),
+                control: Color(0xFFFFFF),
+                hover: Color(0xE4EAF2),
+                text: Color(0x192338),
+                sub: Color(0x495970),
+                edge: Color(0xD7DFE7),
+                outline: Color(0x728199),
+                ok: Color(0x086744),
+                warn: Color(0x834800),
+                danger: Color(0xB0203D),
+                light: true,
+                glass: false,
+                on_accent: Color(0xFFFFFF),
+                accent: match accent {
+                    Accent::Auto => Color(0x1559B3),
+                    Accent::Aqua => Color(0x006B62),
+                    Accent::Blue => Color(0x1559B3),
+                    Accent::Violet => Color(0x6743B3),
+                    Accent::Amber => Color(0x854A04),
+                    Accent::Rose => Color(0xA42C5D),
+                },
+            },
+            Self::Oled => Palette {
+                canvas: Color(0x000000),
+                paper: Color(0x101013),
+                rail: Color(0x08080B),
+                control: Color(0x15151A),
+                hover: Color(0x24242E),
+                text: Color(0xF8F9FF),
+                sub: Color(0xBFC1D2),
+                edge: Color(0x303039),
+                outline: Color(0x828698),
+                ok: Color(0x70E8A6),
+                warn: Color(0xFFCF82),
+                danger: Color(0xFF9FAC),
+                light: false,
+                glass: false,
+                on_accent: Color(0x091320),
+                accent: match accent {
+                    Accent::Auto => Color(0xBBA2FF),
+                    Accent::Aqua => Color(0x67E5D2),
+                    Accent::Blue => Color(0x8BB9FF),
+                    Accent::Violet => Color(0xBBA2FF),
+                    Accent::Amber => Color(0xFFC876),
+                    Accent::Rose => Color(0xFF9DB8),
+                },
+            },
+            Self::Contrast => Palette {
+                canvas: Color(0x000000),
+                paper: Color(0x000000),
+                rail: Color(0x000000),
+                control: Color(0x000000),
+                hover: Color(0x181818),
+                text: Color(0xFFFFFF),
+                sub: Color(0xFFFFFF),
+                edge: Color(0xFFFFFF),
+                outline: Color(0xFFFFFF),
+                ok: Color(0xA2FFB8),
+                warn: Color(0xFFFF88),
+                danger: Color(0xFFABAB),
+                light: false,
+                glass: false,
+                on_accent: Color(0x091320),
+                accent: Color(0xFFC876),
+            },
+        }
+    }
+}
+pub const SPACE: [u16; 8] = [0, 4, 8, 12, 16, 24, 32, 48];
+pub const CAPTION: u16 = 12;
+pub const BODY: u16 = 14;
+pub const SECTION: u16 = 16;
+pub const TITLE: u16 = 26;
+pub const SMALL: u16 = 28;
+pub const LARGE: u16 = 44;
+pub const ICON: u16 = 16;
+pub const PANEL_RADIUS: u16 = 12;
+pub const STROKE: u16 = 1;
+pub const FOCUS: u16 = 2;
+pub const FAST: u16 = 120;
+pub const NORMAL: u16 = 180;
+pub const SLOW: u16 = 250;

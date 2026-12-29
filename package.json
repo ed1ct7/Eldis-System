@@ -1,0 +1,56 @@
+{
+  "name": "@wskit/design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Дизайн-система wskit · React, CSS, Rust",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tundeck.css": "./adapters/tundeck.css",
+    "./linqtab.css": "./adapters/linqtab.css",
+    "./schema.json": "./tokens/appearance.schema.json",
+    "./tokens.json": "./tokens/system.json"
+  },
+  "files": [
+    "dist",
+    "adapters",
+    "tokens",
+    "AGENTS.md",
+    "DESIGN.md",
+    "README.md",
+    "THIRD-PARTY-NOTICES.txt",
+    "docs"
+  ],
+  "scripts": {
+    "test:visual": "node tests/visual.mjs",
+    "baseline": "node tests/visual.mjs --update",
+    "generate": "node scripts/generate.mjs",
+    "build": "npm run generate && tsc -p tsconfig.json && node scripts/bundle.mjs",
+    "check": "node scripts/generate.mjs --check && tsc -p studio/tsconfig.json && node scripts/lint.mjs && node --test tests/*.test.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "test:rust": "cargo test --manifest-path native/Cargo.toml --locked",
+    "verify": "npm run build && npm run check && npm run test:rust && node tests/parity.mjs && npm run test:ui",
+    "verify:all": "npm run verify && npm run test:visual"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "lucide-react": "^1.0.0",
+    "esbuild": "^0.27.0",
+    "typescript": "^5.9.3",
+    "playwright-core": "^1.55.0",
+    "axe-core": "^4.10.3",
+    "ajv": "^8.17.1",
+    "prettier": "^3.6.2"
+  }
+}
