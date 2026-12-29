@@ -370,21 +370,22 @@ function AppearancePage({ t, set }: { t: Appearance; set: Edit }) {
     </>
   );
 }
-function Components() {
+function Components({ setInfo }: { setInfo: (text: string) => void }) {
   const [q, setQ] = useState(""),
     [mode, setMode] = useState("Все"),
     [toggle, setToggle] = useState(true),
     [dialog, setDialog] = useState(false),
     [busy, setBusy] = useState(false),
-    [info, setInfo] = useState(""),
     [text, setText] = useState("");
-  const run = () => {
-    setBusy(true);
-    setTimeout(() => {
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setTimeout(() => {
       setBusy(false);
       setInfo("Действие выполнено");
     }, 750);
-  };
+    return () => clearTimeout(timer);
+  }, [busy, setInfo]);
+  const run = () => setBusy(true);
   const items = ["Главный экран", "Избранное", "Архив"];
   return (
     <>
@@ -407,9 +408,6 @@ function Components() {
             <Plus />
           </IconButton>
         </Toolbar>
-        <p className="notice" role="status">
-          {info}
-        </p>
       </SettingsSection>
       <SettingsSection title="Поля и выбор">
         <SettingsRow
@@ -787,7 +785,7 @@ function Studio() {
               <div className="end">{section(7)}</div>
             </Sidebar>
             <div className="version">
-              wskit Design <span>v0.1.0</span>
+              wskit Design <span>v0.1.1</span>
             </div>
           </aside>
           <div className="workspace">
@@ -847,7 +845,7 @@ function Studio() {
                   }
                 </p>
                 {page === 0 && <AppearancePage t={theme} set={change} />}
-                {page === 1 && <Components />}
+                {page === 1 && <Components setInfo={announce} />}
                 {page === 2 && <Layouts />}
                 {page === 3 && <Reports theme={theme} />}
                 {[4, 5, 6].map((p, i) => (

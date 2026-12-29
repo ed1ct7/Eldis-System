@@ -307,6 +307,18 @@
 }
 .ws-group {
   container: ws-group / inline-size;
+  --ws-section-inset: var(--ws-s4);
+}
+[data-ws-density="compact"] .ws-group {
+  --ws-section-inset: var(--ws-s3);
+}
+/* Rows include their own vertical padding. Standalone content needs
+   clearance from the heading even when the host adds another wrapper. */
+.ws-group:has(> :first-child:not(.ws-row)) {
+  padding-block-start: var(--ws-section-inset);
+}
+.ws-group > .ws-toolbar + .ws-table-wrap {
+  margin-block-start: var(--ws-s3);
 }
 .ws-row {
   display: flex;

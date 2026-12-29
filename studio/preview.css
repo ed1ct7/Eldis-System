@@ -377,15 +377,6 @@ body {
 .error {
   color: var(--ws-danger);
 }
-.ws-root .notice {
-  min-height: 22px;
-  color: var(--ws-ok);
-  font-size: 13px;
-  margin: var(--ws-s2) 0;
-}
-.ws-section > .ws-toolbar,
-.ws-section > .ws-segment,
-.ws-section > .ws-table-wrap,
 .layout-sample {
   margin-top: var(--ws-s4);
 }
@@ -403,8 +394,10 @@ body {
 .ws-root .detail p {
   line-height: 1.65;
   color: var(--ws-sub);
-  margin-top: var(--ws-s3);
   max-width: 75ch;
+}
+.ws-root .detail p {
+  margin-top: var(--ws-s3);
 }
 .explorer {
   display: grid;

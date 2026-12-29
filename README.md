@@ -1,4 +1,4 @@
-# wskit Design 0.1.0
+# wskit Design 0.1.1
 
 **[Открыть студию](studio.html)** · [Правила дизайна](DESIGN.md) · [Инструкции для агента](AGENTS.md) · [Подключение приложений](docs/integration.md) · [Проверки](docs/verification.md)
 

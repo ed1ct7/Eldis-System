@@ -37,6 +37,36 @@ try {
         .map((e) => [e.className, e.scrollWidth, e.clientWidth]);
       if (document.documentElement.scrollWidth > innerWidth)
         bad.push(["page", document.documentElement.scrollWidth, innerWidth]);
+      // Check real gap in CSS pixels, independently of the component stylesheet
+      // and the approved screenshots. Internal wrapper changes must not hide a failure.
+      for (const section of document.querySelectorAll(".ws-section")) {
+        const title = section.querySelector(":scope > h2");
+        const first = section.querySelector(
+          ":scope > .ws-group > :first-child",
+        );
+        if (!title || !first?.getClientRects().length) continue;
+        const min = r.dataset.wsDensity === "compact" ? 12 : 16;
+        const box = first.matches(".ws-row")
+          ? first.querySelector(".ws-field,.ws-toggle,.ws-button,.ws-segment")
+          : first;
+        if (box) {
+          const gap =
+            box.getBoundingClientRect().top -
+            title.getBoundingClientRect().bottom;
+          if (gap < (first.matches(".ws-row") ? 4 : min) - 0.5)
+            bad.push(["section clearance", title.textContent, gap]);
+        }
+        const bar = section.querySelector(".ws-toolbar");
+        const grid = section.querySelector(".ws-table-wrap");
+        if (
+          bar &&
+          grid &&
+          grid.getBoundingClientRect().top -
+            bar.getBoundingClientRect().bottom <
+            7.5
+        )
+          bad.push(["table clearance", title.textContent]);
+      }
       for (const g of document.querySelectorAll(".ws-toolbar")) {
         const buttons = [...g.querySelectorAll("button")].filter(
           (b) => b.offsetWidth,
@@ -77,6 +107,15 @@ try {
   };
   await page.setViewportSize({ width: 1440, height: 940 });
   await page.screenshot({ path: snaps + "glass.png", fullPage: true });
+  for (const width of [1440, 980, 390, 320]) {
+    await page.setViewportSize({ width, height: 840 });
+    for (const i of [1, 2]) {
+      await menu(i);
+      await geometry(width + " normal " + i);
+    }
+  }
+  await menu(0);
+  await page.setViewportSize({ width: 1440, height: 940 });
   for (const id of Object.keys(system.presets)) {
     await loc('.preset input[value="' + id + '"]').check();
     assert.equal(await loc(".ws-root").getAttribute("data-ws-preset"), id);
