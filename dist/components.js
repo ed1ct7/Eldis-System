@@ -1,8 +1,9 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useRef, } from "react";
-import { attributes } from "./theme.js";
+import { attributes, overrideVars } from "./theme.js";
 export function ThemeRoot({ theme, children, }) {
-    return (_jsx("div", { ...attributes(theme), className: "ws-root", children: children }));
+    const style = overrideVars(theme);
+    return (_jsx("div", { ...attributes(theme), style: style, className: "ws-root", children: children }));
 }
 export function Button({ variant = "secondary", size = "normal", busy = false, children, disabled, type = "button", ...props }) {
     return (_jsxs("button", { ...props, type: type, className: "ws-button", "data-variant": variant, "data-size": size, "aria-busy": busy || undefined, disabled: disabled || busy, children: [busy && _jsx("span", { className: "ws-spinner", "aria-hidden": "true" }), children] }));

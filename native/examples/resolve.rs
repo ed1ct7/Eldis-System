@@ -12,7 +12,20 @@ fn main() -> Result<(), String> {
         let g = t.geometry(Control::Button);
         println!(
             "{}",
-            serde_json::json!({"accent":p.accent.0,"onAccent":p.on_accent.0,"canvas":p.canvas.0,"text":p.text.0,"radius":g.radius,"height":g.height,"row":t.metrics.row,"glass":matches!(t.material,Material::Glass{..}),"motion":t.motion})
+            serde_json::json!({
+                "accent": p.accent.0,
+                "onAccent": p.on_accent.0,
+                "canvas": p.canvas.0,
+                "text": p.text.0,
+                "surfaceActive": p.surface_active.0,
+                "textDisabled": p.text_disabled.0,
+                "surfaceStyle": t.surface_style,
+                "radius": g.radius,
+                "height": g.height,
+                "row": t.metrics.row,
+                "glass": matches!(t.material, Material::Glass { .. }),
+                "motion": t.motion
+            })
         );
     }
     Ok(())

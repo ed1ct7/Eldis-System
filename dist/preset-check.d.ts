@@ -1,9 +1,9 @@
-declare function te(o: any, { instancePath: t, parentData: y, parentDataProperty: v, rootData: h }?: {
+declare function se(n: any, { instancePath: t, parentData: v, parentDataProperty: k, rootData: g }?: {
     instancePath?: string | undefined;
     rootData?: any;
 }): any;
-declare function re(o: any, { instancePath: t, parentData: y, parentDataProperty: v, rootData: h }?: {
+declare function ae(n: any, { instancePath: t, parentData: v, parentDataProperty: k, rootData: g }?: {
     instancePath?: string | undefined;
     rootData?: any;
 }): any;
-export { te as default, re as validate };
+export { se as default, ae as validate };

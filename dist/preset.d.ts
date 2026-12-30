@@ -47,7 +47,7 @@ export interface PresetApplyPlan {
     rollbackRequired: true;
     requiresConfirmation: true;
 }
-export declare const studioVersion = "0.2.0";
+export declare const studioVersion = "0.3.0";
 export declare const manifestLimit = 16384;
 export declare function validatePreset(value: unknown): string[];
 export declare function parsePreset(input: unknown): PresetManifest;

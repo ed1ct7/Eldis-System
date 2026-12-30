@@ -90,6 +90,7 @@ const examples = [
   ],
 ];
 const dimensions = [
+  { id: "0", label: "0" },
   { id: "4", label: "4" },
   { id: "6", label: "6" },
   { id: "8", label: "8" },
@@ -233,7 +234,9 @@ function Miniature({ id }: { id: Preset }) {
 }
 type Edit = (patch: Partial<Appearance>) => void;
 function AppearancePage({ t, set }: { t: Appearance; set: Edit }) {
-  const p = resolve(t).palette;
+  const resolved = resolve(t);
+  const p = resolved.palette;
+  const supportsGlass = resolved.surfaceStyle === "glass" || p.glass;
   return (
     <>
       <div
@@ -327,20 +330,20 @@ function AppearancePage({ t, set }: { t: Appearance; set: Edit }) {
         <SettingsRow
           label="Матовое стекло"
           hint={
-            p.glass
+            supportsGlass
               ? "Только навигация и шапка окна"
-              : "Доступно в пресете «Стекло»"
+              : "Доступно в пресете «Стекло» или при surfaceStyle = glass"
           }
           htmlFor="glass"
         >
           <Toggle
             id="glass"
-            disabled={!p.glass}
-            checked={p.glass && t.transparency}
+            disabled={!supportsGlass}
+            checked={supportsGlass && t.transparency}
             onChange={(e) => set({ transparency: e.target.checked })}
           />
         </SettingsRow>
-        {p.glass && t.transparency && (
+        {supportsGlass && t.transparency && (
           <SettingsRow label="Размытие" htmlFor="blur">
             <div className="slider">
               <input

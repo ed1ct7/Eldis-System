@@ -1,6 +1,6 @@
 [package]
 name = "wskit-design"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 description = "Shared wskit appearance contract and logical control geometry"
 publish = false

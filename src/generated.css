@@ -30,8 +30,10 @@
   --ws-paper: #1D2938;
   --ws-rail: #111D30;
   --ws-hover: #314359;
+  --ws-surface-active: #21374A;
   --ws-text: #F3F8FF;
   --ws-sub: #BAC9DE;
+  --ws-text-disabled: #7E91AA;
   --ws-edge: #344256;
   --ws-outline: #778BA5;
   --ws-ok: #73E2AD;
@@ -62,8 +64,10 @@
   --ws-paper: #24282E;
   --ws-rail: #16181D;
   --ws-hover: #343C48;
+  --ws-surface-active: #243242;
   --ws-text: #F6F7F9;
   --ws-sub: #C0C7D2;
+  --ws-text-disabled: #6A7588;
   --ws-edge: #3B404A;
   --ws-outline: #858D9C;
   --ws-ok: #75DEAA;
@@ -94,8 +98,10 @@
   --ws-paper: #F5F6F9;
   --ws-rail: #EEF1F5;
   --ws-hover: #E4EAF2;
+  --ws-surface-active: #D4E9E7;
   --ws-text: #192338;
   --ws-sub: #495970;
+  --ws-text-disabled: #6B7688;
   --ws-edge: #D7DFE7;
   --ws-outline: #728199;
   --ws-ok: #086744;
@@ -126,8 +132,10 @@
   --ws-paper: #101013;
   --ws-rail: #08080B;
   --ws-hover: #24242E;
+  --ws-surface-active: #1B1F2E;
   --ws-text: #F8F9FF;
   --ws-sub: #BFC1D2;
+  --ws-text-disabled: #6F738A;
   --ws-edge: #303039;
   --ws-outline: #828698;
   --ws-ok: #70E8A6;
@@ -158,8 +166,10 @@
   --ws-paper: #000000;
   --ws-rail: #000000;
   --ws-hover: #181818;
+  --ws-surface-active: #262626;
   --ws-text: #FFFFFF;
   --ws-sub: #FFFFFF;
+  --ws-text-disabled: #B8B8B8;
   --ws-edge: #FFFFFF;
   --ws-outline: #FFFFFF;
   --ws-ok: #A2FFB8;
@@ -182,6 +192,9 @@
   --ws-gutter: 16px;
   --ws-gap: 8px;
   --ws-inline: 8px;
+}
+[data-ws-radius="0"] {
+  --ws-radius: 0px;
 }
 [data-ws-radius="4"] {
   --ws-radius: 4px;

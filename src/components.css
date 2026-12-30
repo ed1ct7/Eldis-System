@@ -12,11 +12,27 @@
 @supports (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
-  [data-ws-preset="glass"][data-ws-material="glass"] {
+  [data-ws-preset][data-ws-material="glass"] {
     --ws-material-color: color-mix(in srgb, var(--ws-rail) 75%, transparent);
     --ws-filter: blur(var(--ws-blur)) saturate(145%);
     --ws-side-text: var(--ws-text);
   }
+}
+[data-ws-surface="solid"] {
+  --ws-material-color: var(--ws-rail);
+  --ws-filter: none;
+}
+[data-ws-surface="flat"] {
+  --ws-material-color: var(--ws-rail);
+  --ws-filter: none;
+  --ws-elev: none;
+  --ws-inset: none;
+}
+[data-ws-surface="outline"] {
+  --ws-material-color: var(--ws-canvas);
+  --ws-filter: none;
+  --ws-elev: none;
+  --ws-inset: none;
 }
 [data-ws-motion="off"] {
   --ws-motion: 0ms;
@@ -95,7 +111,7 @@
 .ws-root :where(button, select, input):disabled {
   cursor: not-allowed;
   background: var(--ws-paper);
-  color: var(--ws-sub);
+  color: var(--ws-text-disabled);
 }
 .ws-root :focus-visible,
 .ws-segment label:has(input:focus-visible) {
@@ -133,12 +149,44 @@
   text-decoration: none;
 }
 .ws-root
-  :is(.ws-button, .ws-field, .ws-nav-item, .ws-menu button):is(
-    :hover,
-    :active
-  ):not(:disabled) {
+  :is(.ws-button, .ws-field, .ws-nav-item, .ws-menu button):hover:not(
+    :disabled
+  ) {
   background: var(--ws-hover);
   border-color: var(--ws-sub);
+}
+.ws-root
+  :is(.ws-button, .ws-field, .ws-nav-item, .ws-menu button):active:not(
+    :disabled
+  ) {
+  background: var(--ws-surface-active);
+  border-color: var(--ws-sub);
+}
+.ws-root[data-ws-surface="outline"]
+  :is(
+    .ws-button:not([data-variant="primary"]):not([data-variant="ghost"]):not(
+        :disabled
+      ),
+    .ws-field:not(:disabled),
+    .ws-dialog,
+    .ws-menu > div
+  ) {
+  background: var(--ws-canvas);
+  border-color: var(--ws-outline);
+}
+.ws-root[data-ws-surface="outline"]
+  :is(
+    .ws-button:not([data-variant="primary"]):not([data-variant="ghost"]),
+    .ws-field
+  ):hover:not(:disabled) {
+  background: var(--ws-hover);
+}
+.ws-root[data-ws-surface="outline"]
+  :is(
+    .ws-button:not([data-variant="primary"]):not([data-variant="ghost"]),
+    .ws-field
+  ):active:not(:disabled) {
+  background: var(--ws-surface-active);
 }
 .ws-root .ws-button[data-variant="primary"]:not(:disabled) {
   background: var(--ws-accent);
@@ -400,7 +448,7 @@
   min-height: calc(var(--ws-control) - 6px);
   padding: 2px var(--ws-s3);
   width: 100%;
-  border-radius: calc(var(--ws-radius) - 2px);
+  border-radius: max(0px, calc(var(--ws-radius) - 2px));
 }
 .ws-segment input:checked + span {
   background: var(--ws-accent);
@@ -499,23 +547,28 @@
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   [data-ws-preset][data-ws-material] {
-    --ws-material-color: var(--ws-rail);
-    --ws-filter: none;
+    --ws-material-color: var(--ws-rail) !important;
+    --ws-filter: none !important;
   }
 }
 @media (forced-colors: active) {
   [data-ws-preset][data-ws-material] {
-    --ws-canvas: Canvas;
-    --ws-rail: Canvas;
-    --ws-paper: Canvas;
-    --ws-control-bg: ButtonFace;
-    --ws-text: CanvasText;
-    --ws-sub: CanvasText;
-    --ws-accent: Highlight;
-    --ws-on-accent: HighlightText;
-    --ws-outline: ButtonText;
-    --ws-edge: CanvasText;
-    --ws-motion: 0ms;
+    --ws-canvas: Canvas !important;
+    --ws-rail: Canvas !important;
+    --ws-paper: Canvas !important;
+    --ws-control-bg: ButtonFace !important;
+    --ws-hover: Highlight !important;
+    --ws-surface-active: Highlight !important;
+    --ws-text: CanvasText !important;
+    --ws-sub: CanvasText !important;
+    --ws-text-disabled: GrayText !important;
+    --ws-accent: Highlight !important;
+    --ws-on-accent: HighlightText !important;
+    --ws-outline: ButtonText !important;
+    --ws-edge: CanvasText !important;
+    --ws-elev: none !important;
+    --ws-inset: none !important;
+    --ws-motion: 0ms !important;
   }
   .ws-root .ws-toggle,
   .ws-root .ws-select select {
