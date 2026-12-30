@@ -20,7 +20,10 @@ try {
     if (/^https?:/.test(r.url())) errors.push(r.url());
   });
   const loc = (s) => page.locator(s),
-    menu = (i) => loc(".ws-nav-item").nth(i).click();
+    menu = (i) =>
+      page.viewportSize().width <= 780
+        ? loc(".mobile-menu select").selectOption(String(i))
+        : loc(".ws-nav-item").nth([0, 2, 3, 4, 5, 6, 7, 8, 1][i]).click();
   const geometry = async (name) => {
     const a = await page.evaluate(() => {
       const r = document.querySelector(".ws-root"),
@@ -171,7 +174,7 @@ try {
   await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
   for (const width of [1440, 1024, 800, 640, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       await menu(i);
       await geometry(width + " page " + i);
       if (width === 1440 && i !== 0) await axe("page " + i);
@@ -221,7 +224,7 @@ try {
     process.exitCode = 1;
   } else
     console.log(
-      "Browser passed: 5 themes, 8 views x 6 widths, axe WCAG, keyboard, dialogs, import/export, persistence, forced colors and reduced motion.",
+      "Browser passed: 5 themes, 9 views x 6 widths, axe WCAG, keyboard, dialogs, import/export, persistence, forced colors and reduced motion.",
     );
 } finally {
   await browser.close();

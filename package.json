@@ -1,6 +1,6 @@
 {
   "name": "@wskit/design",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Дизайн-система wskit · React, CSS, Rust",
@@ -13,7 +13,13 @@
     "./tundeck.css": "./adapters/tundeck.css",
     "./linqtab.css": "./adapters/linqtab.css",
     "./schema.json": "./tokens/appearance.schema.json",
-    "./tokens.json": "./tokens/system.json"
+    "./tokens.json": "./tokens/system.json",
+    "./preset": {
+      "types": "./dist/preset.d.ts",
+      "import": "./dist/preset.js"
+    },
+    "./rendered-audit": "./scripts/rendered-audit.mjs",
+    "./review": "./scripts/quality.mjs"
   },
   "files": [
     "dist",
@@ -26,7 +32,8 @@
     "examples",
     "review",
     "THIRD-PARTY-NOTICES.txt",
-    "docs"
+    "docs",
+    "studio.html"
   ],
   "scripts": {
     "review:ux": "node scripts/quality.mjs --quality auto",
@@ -39,8 +46,8 @@
     "baseline": "node tests/visual.mjs --update",
     "generate": "node scripts/generate.mjs",
     "build": "npm run generate && tsc -p tsconfig.json && node scripts/bundle.mjs",
-    "check": "node scripts/generate.mjs --check && tsc -p studio/tsconfig.json && node scripts/lint.mjs && node --test tests/*.test.mjs",
-    "test:ui": "node tests/browser.mjs",
+    "check": "node scripts/generate.mjs --check && tsc -p studio/tsconfig.json && node scripts/lint.mjs studio/App.tsx studio/Library.tsx && node --test tests/*.test.mjs && node scripts/quality.mjs --examples",
+    "test:ui": "node tests/browser.mjs && node tests/library.mjs",
     "test:rust": "cargo test --manifest-path native/Cargo.toml --locked",
     "verify": "npm run build && npm run check && npm run test:rust && node tests/parity.mjs && npm run test:ui",
     "verify:all": "npm run verify && npm run test:visual"
@@ -56,10 +63,12 @@
     "react-dom": "^19.0.0",
     "lucide-react": "^1.0.0",
     "esbuild": "^0.27.0",
-    "typescript": "^5.9.3",
     "playwright-core": "^1.55.0",
     "axe-core": "^4.10.3",
-    "ajv": "^8.17.1",
     "prettier": "^3.6.2"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "typescript": "^5.9.3"
   }
 }

@@ -215,3 +215,35 @@ write(
     encoding: "utf8",
   }).replaceAll("\r\n", "\n"),
 );
+
+// Precompile the same strict schema used by the CLI. No eval or runtime compiler in the studio.
+import Ajv from "ajv";
+import standalone from "ajv/dist/standalone/index.js";
+import { build } from "esbuild";
+const compiler = new Ajv({
+  code: { source: true, esm: true },
+  ownProperties: true,
+});
+compiler.addSchema(
+  JSON.parse(fs.readFileSync("tokens/appearance.schema.json")),
+  "appearance.schema.json",
+);
+const manifest = compiler.compile(
+  JSON.parse(fs.readFileSync("tokens/preset-manifest.schema.json")),
+);
+const generated = await build({
+  stdin: {
+    contents: standalone(compiler, manifest),
+    resolveDir: process.cwd(),
+  },
+  format: "esm",
+  platform: "browser",
+  bundle: true,
+  write: false,
+  minify: true,
+});
+write(
+  "src/preset-check.js",
+  "// Generated from tokens/preset-manifest.schema.json\n" +
+    generated.outputFiles[0].text,
+);

@@ -2,352 +2,599 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import os from "node:os";
-import { execFileSync } from "node:child_process";
+import {
+  diffScope,
+  inside,
+  isScreen,
+  selectQuality,
+  dependencies,
+  relativeTo,
+} from "./scope.mjs";
+export { selectQuality };
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 import { audit } from "./lint.mjs";
 
 export const RULES_VERSION = "ux-quality-v1";
 const DESIGN_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const UI_EXTENSIONS = new Set([".tsx", ".jsx", ".ts", ".js", ".css", ".scss", ".rs"]);
-const SHARED_NAMES = /(?:component|components|theme|tokens|layout|router|route|shared|common|ui|styles?)/i;
-
-function readJson(file, fallback = null) {
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch {
-    return fallback;
-  }
-}
-
-function stable(value) {
-  if (Array.isArray(value)) return value.map(stable);
-  if (value && typeof value === "object")
-    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stable(value[key])]));
-  return value;
-}
-
-function sha256(value) {
-  return crypto.createHash("sha256").update(value).digest("hex");
-}
-
-function relativeTo(root, file) {
-  return path.relative(root, file).replaceAll(path.sep, "/");
-}
-
-function pathExists(file) {
-  try { return fs.existsSync(file); } catch { return false; }
-}
-
-export function loadConfig(projectRoot, configFile) {
-  const file = configFile || path.join(projectRoot, "wskit-design.config.json");
-  const config = readJson(file, {});
-  return {
-    version: 1,
-    quality: "auto",
-    sourceRoots: ["src", "crates", "client/src"],
-    contracts: [],
-    presets: [],
-    cacheDir: ".wskit-design-cache",
-    allowNativeControls: false,
-    ...config,
-    _file: file,
-  };
-}
-
-function git(projectRoot, args) {
-  try {
-    return execFileSync("git", ["-C", projectRoot, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return "";
-  }
-}
-
-export function changedFiles(projectRoot, config = {}) {
-  const output = git(projectRoot, ["status", "--porcelain=v1"]);
-  const files = [];
-  for (const line of output.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const raw = line.slice(3).trim();
-    const file = raw.includes(" -> ") ? raw.split(" -> ").at(-1) : raw;
-    const absolute = path.resolve(projectRoot, file);
-    if (!pathExists(absolute) || !UI_EXTENSIONS.has(path.extname(file).toLowerCase())) continue;
-    files.push(absolute);
-  }
-  if (files.length) return [...new Set(files)];
-  if (git(projectRoot, ["rev-parse", "--show-toplevel"]).trim()) return [];
-  const roots = (config.sourceRoots || []).map((root) => path.resolve(projectRoot, root));
-  return roots.flatMap((root) => {
-    if (!pathExists(root)) return [];
-    const result = [];
-    const walk = (dir) => {
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
-        const absolute = path.join(dir, entry.name);
-        if (entry.isDirectory()) walk(absolute);
-        else if (UI_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) result.push(absolute);
-      }
-    };
-    walk(root);
-    return result;
-  });
-}
-
-export function selectQuality(requested, files, projectRoot) {
-  if (requested && requested !== "auto") return requested;
-  if (!files.length) return "economy";
-  const names = files.map((file) => relativeTo(projectRoot, file));
-  const shared = names.some((name) => SHARED_NAMES.test(name) || /(^|\/)(shared|common|ui|design|theme|tokens)(\/|$)/i.test(name));
-  const screens = names.filter((name) => /(?:page|screen|view|route|settings)/i.test(name)).length;
-  if (files.length >= 10 || screens >= 3) return "deep";
-  if (shared || screens >= 2 || files.length >= 3) return "standard";
-  return "economy";
-}
-
-function contractFiles(projectRoot, config) {
-  const roots = config.contracts?.length ? config.contracts : ["contracts", "examples/contracts"];
-  return roots.flatMap((entry) => {
-    const file = path.resolve(projectRoot, entry);
-    if (pathExists(file) && fs.statSync(file).isFile()) return [file];
-    if (!pathExists(file)) return [];
-    return fs.readdirSync(file, { withFileTypes: true })
-      .filter((item) => item.isFile() && item.name.endsWith(".json"))
-      .map((item) => path.join(file, item.name));
-  });
-}
-
-function presetFiles(projectRoot, config) {
-  const roots = config.presets?.length ? config.presets : ["presets", "examples/presets"];
-  return roots.flatMap((entry) => {
-    const file = path.resolve(projectRoot, entry);
-    if (pathExists(file) && fs.statSync(file).isFile()) return [file];
-    if (!pathExists(file)) return [];
-    return fs.readdirSync(file, { withFileTypes: true })
-      .filter((item) => item.isFile() && (item.name.endsWith(".json") || item.name.endsWith(".wskit-preset.json")))
-      .map((item) => path.join(file, item.name));
-  });
-}
-
 function semanticContractFindings(contract, file) {
   const findings = [];
   const prefix = `${file}:contract`;
   const modes = new Set((contract.modes || []).map((mode) => mode.id));
-  const actions = new Map((contract.actions || []).map((action) => [action.id, action]));
-  const fail = (message, severity = "error") => findings.push({ severity, file, message: `${prefix} ${message}` });
-  if (!actions.has(contract.primaryAction)) fail(`primaryAction '${contract.primaryAction}' does not reference an action`);
+  const actions = new Map(
+    (contract.actions || []).map((action) => [action.id, action]),
+  );
+  const fail = (message, severity = "error") =>
+    findings.push({ severity, file, message: `${prefix} ${message}` });
+  if (!actions.has(contract.primaryAction))
+    fail(
+      `primaryAction '${contract.primaryAction}' does not reference an action`,
+    );
+  else if (!actions.get(contract.primaryAction).primary)
+    fail(
+      `primaryAction '${contract.primaryAction}' must point to a primary action`,
+    );
+  for (const [label, entries] of [
+    ["mode", contract.modes || []],
+    ["region", contract.regions || []],
+    ["action", contract.actions || []],
+    ["state", contract.states || []],
+  ]) {
+    const seen = new Set();
+    for (const entry of entries) {
+      if (seen.has(entry.id)) fail(`duplicate ${label} id '${entry.id}'`);
+      seen.add(entry.id);
+    }
+  }
   for (const mode of contract.modes || []) {
-    for (const id of mode.availableActions || []) if (!actions.has(id)) fail(`mode '${mode.id}' references unknown action '${id}'`);
-    for (const id of mode.exclusiveWith || []) if (!modes.has(id)) fail(`mode '${mode.id}' references unknown mode '${id}'`);
+    for (const id of mode.availableActions || [])
+      if (!actions.has(id))
+        fail(`mode '${mode.id}' references unknown action '${id}'`);
+    for (const id of mode.exclusiveWith || [])
+      if (!modes.has(id))
+        fail(`mode '${mode.id}' references unknown mode '${id}'`);
   }
   for (const action of contract.actions || []) {
-    for (const mode of action.availableIn || []) if (!modes.has(mode)) fail(`action '${action.id}' references unknown mode '${mode}'`);
-    for (const id of action.mutuallyExclusiveWith || []) if (!actions.has(id)) fail(`action '${action.id}' references unknown action '${id}'`);
-    if (action.primary && !action.nextStep) fail(`primary action '${action.id}' has no nextStep`);
+    for (const mode of action.availableIn || [])
+      if (!modes.has(mode))
+        fail(`action '${action.id}' references unknown mode '${mode}'`);
+    for (const id of action.mutuallyExclusiveWith || [])
+      if (!actions.has(id))
+        fail(`action '${action.id}' references unknown action '${id}'`);
+    if (action.primary && !action.nextStep)
+      fail(`primary action '${action.id}' has no nextStep`);
   }
+
+  for (const mode of contract.modes) {
+    for (const action of contract.actions)
+      if (
+        mode.availableActions.includes(action.id) !==
+        action.availableIn.includes(mode.id)
+      )
+        fail("inconsistent action availability: " + mode.id + "/" + action.id);
+    if (!contract.states.some((s) => s.mode === mode.id))
+      fail("no states for mode " + mode.id);
+  }
+  for (const kind of ["idle", "error"])
+    if (!contract.states.some((s) => s.kind === kind))
+      fail("missing " + kind + " state");
   for (const state of contract.states || []) {
-    if (state.requiredAction && !actions.has(state.requiredAction)) fail(`state '${state.id}' references unknown requiredAction '${state.requiredAction}'`);
+    const mode = contract.modes.find((m) => m.id === state.mode);
+    if (!mode) fail("unknown state mode " + state.mode);
+    if (state.kind === "error" && state.preserveInput !== true)
+      fail("error must preserve input: " + state.id);
+    if (
+      state.requiredAction &&
+      !state.visibleActions.includes(state.requiredAction)
+    )
+      fail("required action hidden in " + state.id);
+    const groups = new Set();
+    for (const id of state.visibleActions) {
+      const action = actions.get(id);
+      if (!action || !mode?.availableActions.includes(id))
+        fail("unavailable action " + id + " in " + state.id);
+      if (
+        action?.mutuallyExclusiveWith?.some((other) =>
+          state.visibleActions.includes(other),
+        )
+      )
+        fail("exclusive actions visible in " + state.id);
+      if (action?.primary) {
+        if (groups.has(action.group))
+          fail("competing primary actions in " + state.id);
+        groups.add(action.group);
+      }
+    }
+
+    if (state.requiredAction && !actions.has(state.requiredAction))
+      fail(
+        `state '${state.id}' references unknown requiredAction '${state.requiredAction}'`,
+      );
   }
   const byGroup = new Map();
-  for (const action of contract.actions || []) if (action.primary) {
-    const group = byGroup.get(action.group) || [];
-    group.push(action);
-    byGroup.set(action.group, group);
-  }
+  for (const action of contract.actions || [])
+    if (action.primary) {
+      const group = byGroup.get(action.group) || [];
+      group.push(action);
+      byGroup.set(action.group, group);
+    }
   for (const [group, primary] of byGroup) {
-    for (let i = 0; i < primary.length; i++) for (let j = i + 1; j < primary.length; j++) {
-      const a = primary[i], b = primary[j];
-      const exclusive = a.mutuallyExclusiveWith?.includes(b.id) && b.mutuallyExclusiveWith?.includes(a.id);
-      if (!exclusive) fail(`group '${group}' has competing primary actions '${a.id}' and '${b.id}'`);
-    }
+    for (let i = 0; i < primary.length; i++)
+      for (let j = i + 1; j < primary.length; j++) {
+        const a = primary[i],
+          b = primary[j];
+        const exclusive =
+          a.mutuallyExclusiveWith?.includes(b.id) &&
+          b.mutuallyExclusiveWith?.includes(a.id);
+        if (!exclusive && a.availableIn.some((m) => b.availableIn.includes(m)))
+          fail(
+            `group '${group}' has competing primary actions '${a.id}' and '${b.id}'`,
+          );
+      }
   }
   return findings;
 }
 
-export function validateContracts(projectRoot, config) {
-  const schema = readJson(path.join(DESIGN_ROOT, "tokens/ux-contract.schema.json"));
-  const ajv = new Ajv({ allErrors: true, strict: false });
-  const validate = ajv.compile(schema);
-  const findings = [];
-  const files = contractFiles(projectRoot, config);
+const read = (f) => fs.readFileSync(f, "utf8");
+const json = (f) => JSON.parse(read(f));
+const digest = (data) => crypto.createHash("sha256").update(data).digest("hex");
+const levels = ["auto", "economy", "standard", "deep"];
+const labels = { economy: "Быстро", standard: "Обычно", deep: "Глубоко" };
+const mode = (value) =>
+  Object.keys(labels).find(
+    (k) => labels[k].toLowerCase() === value?.toLowerCase(),
+  ) ?? value;
+const defaults = {
+  quality: "auto",
+  sourceRoots: ["src", "crates", "client/src", "studio"],
+  contracts: [],
+  presets: [],
+  cacheDir: ".wskit-design-cache",
+  allowNativeControls: false,
+  version: 1,
+};
+export function loadConfig(root, file) {
+  const name = file ?? path.join(root, "wskit-design.config.json");
+  const cfg = {
+    ...defaults,
+    ...(file || fs.existsSync(name) ? json(name) : {}),
+  };
+  if (
+    cfg.version !== 1 ||
+    !levels.includes(mode(cfg.quality)) ||
+    ![cfg.sourceRoots, cfg.contracts, cfg.presets].every(
+      (arr) =>
+        Array.isArray(arr) &&
+        arr.every((v) => typeof v === "string" && v.length),
+    ) ||
+    !cfg.sourceRoots.length
+  )
+    throw Error("Invalid wskit-design.config.json");
+  return cfg;
+}
+function discover(root, entries, fallback) {
+  return (entries?.length ? entries : fallback).flatMap((name) => {
+    const file = inside(root, name);
+    if (!fs.existsSync(file)) {
+      if (entries?.length)
+        throw Error("Missing contract or preset location: " + name);
+      return [];
+    }
+    if (fs.statSync(file).isFile()) return [file];
+    const files = fs
+      .readdirSync(file)
+      .filter((n) => n.endsWith(".json"))
+      .map((n) => inside(root, path.join(name, n)));
+    if (entries?.length && !files.length)
+      throw Error("No JSON files in " + name);
+    return files;
+  });
+}
+const lists = (root, cfg) => ({
+  contracts: discover(root, cfg.contracts, ["contracts", "examples/contracts"]),
+  presets: discover(root, cfg.presets, ["presets", "examples/presets"]),
+});
+function validate(root, files, kind) {
+  const ajv = new Ajv({ allErrors: true, ownProperties: true });
+  ajv.addSchema(
+    json(path.join(DESIGN_ROOT, "tokens/appearance.schema.json")),
+    "appearance.schema.json",
+  );
+  const check = ajv.compile(
+    json(path.join(DESIGN_ROOT, "tokens", kind + ".schema.json")),
+  );
+  const findings = [],
+    values = [];
   for (const file of files) {
-    const value = readJson(file);
-    if (!value) {
-      findings.push({ severity: "error", file, message: "contract is not valid JSON" });
+    const name = relativeTo(root, file);
+    const fail = (reason) =>
+      findings.push({
+        severity: "error",
+        file: name,
+        message: name + " " + reason,
+      });
+    if (kind === "preset-manifest" && fs.statSync(file).size > 16384) {
+      fail("preset exceeds 16 KiB");
       continue;
     }
-    if (!validate(value)) findings.push(...(validate.errors || []).map((error) => ({ severity: "error", file, message: `schema ${error.instancePath || "/"} ${error.message}` })));
-    else findings.push(...semanticContractFindings(value, relativeTo(projectRoot, file)));
-  }
-  return { files, findings };
-}
-
-export function validatePresets(projectRoot, config) {
-  const appearance = readJson(path.join(DESIGN_ROOT, "tokens/appearance.schema.json"));
-  const schema = readJson(path.join(DESIGN_ROOT, "tokens/preset-manifest.schema.json"));
-  const ajv = new Ajv({ allErrors: true, strict: false });
-  ajv.addSchema(appearance, "appearance.schema.json");
-  const validate = ajv.compile(schema);
-  const findings = [];
-  const files = presetFiles(projectRoot, config);
-  for (const file of files) {
-    const value = readJson(file);
-    if (!value) {
-      findings.push({ severity: "error", file, message: "preset is not valid JSON" });
+    let value;
+    try {
+      value = json(file);
+    } catch {
+      fail("invalid JSON");
       continue;
     }
-    if (!validate(value)) findings.push(...(validate.errors || []).map((error) => ({ severity: "error", file, message: `schema ${error.instancePath || "/"} ${error.message}` })));
+    if (!check(value)) {
+      for (const e of check.errors.slice(0, 8))
+        fail("schema " + e.instancePath + " " + e.message);
+      continue;
+    }
+    values.push({ ...value, file: name });
+    if (kind === "ux-contract")
+      findings.push(...semanticContractFindings(value, name));
   }
-  return { files, findings };
+  return { files, findings, values };
 }
-
-export function scanSources(files, projectRoot, allowNativeControls = false) {
+export function validateContracts(root, cfg) {
+  return validate(root, lists(root, cfg).contracts, "ux-contract");
+}
+export function validatePresets(root, cfg) {
+  return validate(root, lists(root, cfg).presets, "preset-manifest");
+}
+export function scanSources(
+  files,
+  root,
+  allowNativeControls = false,
+  entries = [],
+  cfg = {},
+) {
   const findings = [];
   for (const file of files) {
-    const ext = path.extname(file).toLowerCase();
-    if (!UI_EXTENSIONS.has(ext)) continue;
-    let source;
-    try { source = fs.readFileSync(file, "utf8"); } catch { continue; }
-    if (allowNativeControls && /\.(tsx|jsx)$/i.test(file)) {
-      source = source.replace(/<button\b[\s\S]*?>[\s\S]*?<\/button\s*>/gi, "");
-    }
-    for (const message of audit(relativeTo(projectRoot, file), source)) {
-      findings.push({ severity: "error", file: relativeTo(projectRoot, file), message });
+    const rel = relativeTo(root, file);
+    const entry = entries.find((e) => e.file === file);
+    if (entry?.gone) continue;
+    const source = read(file);
+    const adapter = cfg.controlRoots?.some(
+      (r) => rel === r || rel.startsWith(r + "/"),
+    );
+    for (const message of audit(rel, source)) {
+      const [, n, rule] =
+        message.slice(rel.length).match(/^:(\d+) (.+)$/) ?? [];
+      if ((allowNativeControls || adapter) && rule === "Use a shared control")
+        continue;
+      if (
+        adapter &&
+        /override shared controls|system geometry|semantic color|spacing token/.test(
+          rule,
+        )
+      )
+        continue;
+      const edited =
+        !entry?.ranges || entry.ranges.some(([a, b]) => +n >= a && +n <= b);
+      if (!edited) continue;
+      const advisory =
+        rule.startsWith("Review repeated action") ||
+        (cfg.existingToolkit &&
+          /Use a shared control|Use system geometry and colors|Do not override shared controls|Use a role or spacing token|Use a semantic color/.test(
+            rule,
+          ));
+      findings.push({
+        severity: advisory ? "warning" : "error",
+        file: rel,
+        message,
+      });
     }
   }
   return findings;
 }
-
-function relevantFiles(files, projectRoot) {
-  return files.map((file) => relativeTo(projectRoot, file)).filter(Boolean);
-}
-
-export function buildCacheKey({ projectRoot, config, quality, files, contractFiles: contracts = [], presetFiles: presets = [] }) {
-  const contents = [...files, ...contracts, ...presets]
-    .filter(pathExists)
-    .sort()
-    .map((file) => ({ file: relativeTo(projectRoot, file), source: fs.readFileSync(file, "utf8") }));
-  const lockfiles = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "Cargo.lock"]
-    .map((file) => path.join(projectRoot, file)).filter(pathExists)
-    .map((file) => ({ file: relativeTo(projectRoot, file), source: fs.readFileSync(file, "utf8") }));
-  return sha256(JSON.stringify(stable({
-    rules: RULES_VERSION,
-    quality,
-    config,
-    files: contents,
-    lockfiles,
-    node: process.version,
-    platform: `${process.platform}-${os.arch()}`,
-  })));
-}
-
-function cachePath(projectRoot, config) {
-  const directory = path.resolve(projectRoot, config.cacheDir || ".wskit-design-cache");
-  return { directory, file: path.join(directory, "quality.json") };
-}
-
-function writeCache(file, value) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(temporary, JSON.stringify(value, null, 2));
-  fs.renameSync(temporary, file);
-}
-
-export function createModelBrief({ projectRoot, quality, files, contracts, findings }) {
-  const allScoped = relevantFiles(files, projectRoot);
-  const scoped = allScoped.slice(0, 12);
-  const contractNames = contracts.map((file) => relativeTo(projectRoot, file));
-  const blocking = findings.filter((finding) => finding.severity === "error").slice(0, 8).map((finding) => finding.message);
-  const budget = quality === "economy" ? 0 : quality === "standard" ? 1 : 3;
+function brief(q, entries, contracts, findings) {
+  const blockers = findings.filter((f) => f.severity === "error");
+  const list = entries
+    .slice(0, 6)
+    .map((e) => e.rel)
+    .join(", ");
+  const jobs = contracts
+    .slice(0, 3)
+    .map(
+      (c) =>
+        c.screen +
+        " · " +
+        c.job +
+        " → " +
+        c.primaryAction +
+        " [" +
+        c.states.map((s) => s.id).join(", ") +
+        "]",
+    );
   return [
-    `UX review scope: ${scoped.length ? scoped.join(", ") : "no changed UI files"}${allScoped.length > scoped.length ? ` and ${allScoped.length - scoped.length} more changed files` : ""}.`,
-    `Quality tier: ${quality}. Model passes budget: ${budget}.`,
-    `Contracts: ${contractNames.length ? contractNames.join(", ") : "none discovered"}.`,
-    "Review information architecture, one primary action per active group, grouping, hierarchy, spacing, state recovery and visible next steps.",
-    blocking.length ? `Resolve deterministic findings first: ${blocking.join(" | ")}` : "No deterministic blockers were found. Inspect the scoped screen and its contract only.",
-  ].join("\n");
+    labels[q] + " · " + (list || "Нет изменений UI"),
+    ...jobs,
+    ...findings
+      .filter((f) => f.message.includes("Review repeated action"))
+      .slice(0, 2)
+      .map((f) => f.message),
+    blockers.length
+      ? "Сначала исправить: " +
+        blockers
+          .slice(0, 3)
+          .map((f) => f.message)
+          .join(" | ")
+      : q === "economy" || !entries.length
+        ? "Дополнительный модельный проход не нужен."
+        : "Пройди задачу от входа до результата. Что можно убрать, объединить или перенести? Проверь конкурирующие действия, состояния, порядок фокуса, обрезку текста и геометрию. Укажи препятствие, эффект и минимальное исправление.",
+    q === "deep"
+      ? "Сравни основной, пустой, занятый и ошибочный состояния. Проверь восстановление ввода и узкую ширину."
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, q === "deep" ? 1750 : 1100);
 }
-
-export function runQuality({ projectRoot = process.cwd(), requested = "auto", configFile, force = false } = {}) {
-  const config = loadConfig(projectRoot, configFile);
-  const files = changedFiles(projectRoot, config);
-  const quality = selectQuality(requested === "auto" ? config.quality : requested, files, projectRoot);
-  const contracts = contractFiles(projectRoot, config);
-  const presets = presetFiles(projectRoot, config);
-  const key = buildCacheKey({ projectRoot, config, quality, files, contractFiles: contracts, presetFiles: presets });
-  const cache = cachePath(projectRoot, config);
-  const previous = !force ? readJson(cache.file) : null;
-  if (previous?.key === key) return { ...previous.report, cacheHit: true, skippedChecks: ["unchanged inputs"] };
-
-  const contractResult = validateContracts(projectRoot, config);
-  const presetResult = validatePresets(projectRoot, config);
+export function runQuality({
+  projectRoot = process.cwd(),
+  configFile,
+  requested,
+  force = false,
+  base,
+  files = [],
+  examples = false,
+} = {}) {
+  const root = path.resolve(projectRoot);
+  const cfg = loadConfig(root, configFile);
+  const requestedLevel = mode(requested ?? cfg.quality);
+  if (!levels.includes(requestedLevel)) throw Error("Unknown quality level");
+  const targets = lists(root, cfg),
+    entries = diffScope(root, cfg, { base, files, examples });
+  const changed = entries.map((e) => e.file),
+    quality = selectQuality(requestedLevel, changed, root, entries);
+  const deps = dependencies(root, cfg, entries, quality);
+  const hashes = (names) =>
+    names.map((f) => [f, fs.existsSync(f) ? digest(fs.readFileSync(f)) : null]);
+  const rules = hashes(
+    [
+      "scripts/quality.mjs",
+      "scripts/scope.mjs",
+      "scripts/lint.mjs",
+      "scripts/rendered-audit.mjs",
+      "tokens/ux-contract.schema.json",
+      "tokens/preset-manifest.schema.json",
+      "tokens/appearance.schema.json",
+      "package-lock.json",
+      "DESIGN.md",
+      "review/usability-audit.md",
+      "review/visual-audit.md",
+      "review/complexity-audit.md",
+    ].map((n) => path.join(DESIGN_ROOT, n)),
+  );
+  const inputs = hashes([
+    ...changed,
+    ...deps.files,
+    ...targets.contracts,
+    ...targets.presets,
+    ...[
+      "package-lock.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "Cargo.lock",
+      "src-tauri/Cargo.lock",
+      "tsconfig.json",
+      "AGENTS.md",
+    ].map((n) => path.join(root, n)),
+  ]);
+  const key = digest(
+    JSON.stringify([
+      RULES_VERSION,
+      rules,
+      inputs,
+      cfg,
+      entries,
+      quality,
+      examples,
+      process.version,
+      process.platform,
+      os.arch(),
+    ]),
+  );
+  const cache = inside(
+    root,
+    path.join(cfg.cacheDir, (examples ? "examples" : quality) + ".json"),
+  );
+  if (!force && fs.existsSync(cache)) {
+    try {
+      const prev = json(cache);
+      if (prev.key === key) {
+        const { report } = prev;
+        const scoped = targets.contracts
+          .map((file) => {
+            try {
+              return json(file);
+            } catch {
+              return null;
+            }
+          })
+          .filter((c) => report.matched.includes(c?.screen));
+        return {
+          ...report,
+          model: {
+            ...report.model,
+            brief: brief(
+              quality,
+              entries,
+              scoped,
+              report.deterministic.findings,
+            ),
+          },
+          cacheHit: true,
+          skippedChecks: [
+            "повтор статических проверок",
+            ...prev.report.skippedChecks,
+          ],
+        };
+      }
+    } catch {}
+  }
+  const contracts = validate(root, targets.contracts, "ux-contract"),
+    presets = validate(root, targets.presets, "preset-manifest");
   const findings = [
-    ...contractResult.findings,
-    ...presetResult.findings,
-    ...scanSources(files, projectRoot, config.allowNativeControls),
+    ...contracts.findings,
+    ...presets.findings,
+    ...scanSources(changed, root, cfg.allowNativeControls, entries, cfg),
   ];
-  const skippedChecks = [];
-  if (quality === "economy") skippedChecks.push("screenshots", "model review", "dependency expansion");
-  else if (quality === "standard") skippedChecks.push("multi-state screenshots", "deep model review");
+  const matches = contracts.values.filter((c) =>
+    c.sources.some((n) => entries.some((e) => e.rel === n)),
+  );
+  if (cfg.requireScreenContract) {
+    for (const e of entries)
+      if (
+        !e.gone &&
+        isScreen(e.rel) &&
+        !matches.some((c) => c.sources.includes(e.rel))
+      )
+        findings.push({
+          file: e.rel,
+          severity: quality === "economy" && !e.added ? "warning" : "error",
+          message: e.rel + " · нет UX-контракта. Укажите этот путь в sources.",
+        });
+    for (const c of contracts.values)
+      for (const source of c.sources)
+        if (!fs.existsSync(inside(root, source)))
+          findings.push({
+            file: c.file,
+            severity: "error",
+            message: c.file + " · проверьте sources: " + source,
+          });
+  }
+  // Existing context is informative. A change to one page must not block on inherited debt.
+  const contextual =
+    quality === "deep"
+      ? scanSources(deps.files, root, cfg.allowNativeControls, [], cfg)
+      : [];
+  const passed = !findings.some((f) => f.severity === "error");
+  const budget =
+    passed && entries.length
+      ? { economy: 0, standard: 1, deep: 3 }[quality]
+      : 0;
+  const plan = budget
+    ? {
+        states:
+          quality === "deep" && matches.length
+            ? [
+                ...new Set(matches.flatMap((c) => c.states.map((s) => s.id))),
+              ].slice(0, 10)
+            : quality === "deep"
+              ? ["primary", "empty", "busy", "error"]
+              : ["primary"],
+        widths: quality === "deep" ? [390, 1280] : [1280],
+        screenshots: quality === "deep" ? 4 : 1,
+      }
+    : null;
   const report = {
     version: 1,
-    project: projectRoot,
     quality,
+    label: labels[quality],
     cacheHit: false,
-    changedFiles: relevantFiles(files, projectRoot),
-    contracts: contractResult.files.map((file) => relativeTo(projectRoot, file)),
-    presets: presetResult.files.map((file) => relativeTo(projectRoot, file)),
-    deterministic: { passed: findings.length === 0, findings },
-    model: { budget: quality === "economy" ? 0 : quality === "standard" ? 1 : 3, brief: createModelBrief({ projectRoot, quality, files, contracts, findings }) },
-    skippedChecks,
+    changedFiles: entries.map((e) => e.rel),
+    dependencies: deps.files.map((f) => relativeTo(root, f)),
+    dependencyLimitReached: deps.capped,
+    contracts: targets.contracts.map((f) => relativeTo(root, f)),
+    matched: matches.map((c) => c.screen),
+    presets: targets.presets.map((f) => relativeTo(root, f)),
+    deterministic: {
+      passed,
+      errors: findings.filter((f) => f.severity === "error").length,
+      total: findings.length,
+      findings: findings
+        .sort((a, b) => a.severity.localeCompare(b.severity))
+        .slice(0, 30),
+      contextCount: contextual.length,
+      context: contextual.slice(0, 6).map((f) => f.message),
+    },
+    model: {
+      budget,
+      executed: false,
+      brief: brief(quality, entries, matches, findings),
+    },
+    visual: { executed: false, plan },
+    skippedChecks: [
+      "снимки и UX-оценка выполняются агентом отдельно",
+      ...(quality === "economy" ? ["зависимости"] : []),
+    ],
   };
-  writeCache(cache.file, { key, report });
+  fs.mkdirSync(path.dirname(cache), { recursive: true });
+  const temp = cache + "." + crypto.randomUUID() + ".tmp";
+  // Store summaries only. Reconstruct the brief from the scoped contracts on demand.
+  const compact = { ...report, model: { ...report.model, brief: undefined } };
+  fs.writeFileSync(temp, JSON.stringify({ key, report: compact }), {
+    flag: "wx",
+    mode: 0o600,
+  });
+  fs.renameSync(temp, cache);
   return report;
 }
-
-function parseArgs(argv) {
-  const args = { quality: "auto", project: process.cwd(), json: false, brief: false, force: false };
-  for (let index = 0; index < argv.length; index++) {
-    const arg = argv[index];
-    if (arg === "--json") args.json = true;
-    else if (arg === "--emit-brief") args.brief = true;
-    else if (arg === "--force") args.force = true;
-    else if (arg === "--quality") args.quality = argv[++index] || "auto";
-    else if (arg.startsWith("--quality=")) args.quality = arg.slice(10);
-    else if (arg === "--project") args.project = path.resolve(argv[++index] || process.cwd());
-    else if (arg.startsWith("--project=")) args.project = path.resolve(arg.slice(10));
-    else if (arg === "--config") args.config = path.resolve(argv[++index] || "");
-    else if (arg.startsWith("--config=")) args.config = path.resolve(arg.slice(9));
+function args(argv) {
+  const out = { files: [] };
+  while (argv.length) {
+    const flag = argv.shift(),
+      [k, ...tail] = flag.split("=");
+    if (["--force", "--json", "--examples", "--emit-brief"].includes(k)) {
+      out[k.slice(2)] = true;
+      continue;
+    }
+    if (!["--quality", "--base", "--project", "--config", "--file"].includes(k))
+      throw Error("Unknown option " + k);
+    const v = tail.length ? tail.join("=") : argv.shift();
+    if (!v || v.startsWith("--")) throw Error("Missing value " + k);
+    if (k === "--quality") out.requested = v;
+    if (k === "--file") out.files.push(v);
+    if (k === "--base") out.base = v;
+    if (k === "--project") out.projectRoot = path.resolve(v);
+    if (k === "--config") out.configFile = path.resolve(v);
   }
-  if (!["auto", "economy", "standard", "deep"].includes(args.quality)) throw new Error(`Unknown quality tier: ${args.quality}`);
-  return args;
+  return out;
 }
-
-function printReport(report, json, brief) {
-  if (brief) {
-    console.log(report.model.brief);
-    return;
-  }
-  if (json) {
-    console.log(JSON.stringify(report, null, 2));
-    return;
-  }
-  const state = report.deterministic.passed ? "PASS" : "FAIL";
-  console.log(`UX quality ${state} · ${report.quality} · cache ${report.cacheHit ? "hit" : "miss"}`);
-  console.log(`Changed UI files: ${report.changedFiles.length}. Contracts: ${report.contracts.length}. Presets: ${report.presets.length}.`);
-  if (report.deterministic.findings.length) for (const finding of report.deterministic.findings.slice(0, 16)) console.log(`- ${finding.message}`);
-  if (report.skippedChecks.length) console.log(`Skipped: ${report.skippedChecks.join(", ")}.`);
-  console.log("Model brief available with --emit-brief.");
-}
-
-const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (invoked) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   try {
-    const args = parseArgs(process.argv.slice(2));
-    const report = runQuality({ projectRoot: args.project, requested: args.quality, configFile: args.config, force: args.force });
-    printReport(report, args.json, args.brief);
-    if (!report.deterministic.passed) process.exitCode = 1;
+    const options = args(process.argv.slice(2));
+    const r = runQuality(options),
+      d = r.deterministic;
+    if (options.json) console.log(JSON.stringify(r, null, 2));
+    else if (options["emit-brief"]) console.log(r.model.brief);
+    else {
+      console.log(
+        "UX · " +
+          r.label +
+          " · " +
+          (d.passed ? "статические проверки пройдены" : "ошибки: " + d.errors) +
+          " · UI-файлов: " +
+          r.changedFiles.length +
+          " · контрактов: " +
+          r.contracts.length +
+          " · пресетов: " +
+          r.presets.length +
+          " · кэш: " +
+          (r.cacheHit ? "да" : "нет"),
+      );
+      for (const f of d.findings.slice(0, 8))
+        console.log(f.severity + " " + f.message);
+      if (d.total > 8) console.log("Ещё замечаний: " + (d.total - 8));
+      console.log(
+        "Пропущено: " +
+          r.skippedChecks.join(", ") +
+          ". Бюджет дополнительных UX-проходов: " +
+          r.model.budget +
+          ".",
+      );
+      if (r.model.budget)
+        console.log(
+          "Агенту: --emit-brief. Снимков до " + r.visual.plan.screenshots + ".",
+        );
+    }
+    if (!d.passed) process.exitCode = 1;
   } catch (error) {
-    console.error(error instanceof Error ? error.message : String(error));
+    console.error(error.message);
     process.exitCode = 2;
   }
 }

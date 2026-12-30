@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "screen": "wskit/panel",
+  "sources": [
+    "crates/wskit-settings/src/pages_panel_search.rs"
+  ],
+  "job": "Настроить положение панели и проверить результат на выбранном мониторе.",
+  "primaryAction": "apply",
+  "modes": [
+    {
+      "id": "editing",
+      "label": "Редактирование",
+      "purpose": "Настроить положение панели и проверить результат на выбранном мониторе.",
+      "availableActions": [
+        "apply",
+        "retry"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "panel",
+      "role": "content",
+      "purpose": "Сгруппировать монитор, размещение и внешний вид панели."
+    },
+    {
+      "id": "search",
+      "role": "secondary",
+      "purpose": "Настройки поиска доступны отдельно от параметров панели."
+    },
+    {
+      "id": "result",
+      "role": "feedback",
+      "purpose": "Показать состояние применения и восстановление."
+    }
+  ],
+  "actions": [
+    {
+      "id": "apply",
+      "label": "Применить",
+      "intent": "Применить параметры панели на выбранном мониторе.",
+      "group": "changes",
+      "primary": true,
+      "availableIn": [
+        "editing"
+      ],
+      "nextStep": "Показать действующее положение панели и возможность отката."
+    },
+    {
+      "id": "retry",
+      "label": "Повторить",
+      "intent": "Повторить попытку без потери ввода.",
+      "group": "recovery",
+      "availableIn": [
+        "editing"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "idle",
+      "mode": "editing",
+      "kind": "idle",
+      "meaning": "Выбран доступный монитор для панели.",
+      "visibleNextStep": "Настройте панель и примените изменения.",
+      "visibleActions": [
+        "apply"
+      ],
+      "requiredAction": "apply"
+    },
+    {
+      "id": "empty",
+      "mode": "editing",
+      "kind": "empty",
+      "meaning": "Выбранный монитор сейчас недоступен.",
+      "visibleNextStep": "Проверьте подключение и повторите поиск.",
+      "visibleActions": [
+        "retry"
+      ],
+      "requiredAction": "retry"
+    },
+    {
+      "id": "busy",
+      "mode": "editing",
+      "kind": "busy",
+      "meaning": "Изменения передаются оболочке.",
+      "visibleNextStep": "Подождите завершения применения.",
+      "visibleActions": []
+    },
+    {
+      "id": "success",
+      "mode": "editing",
+      "kind": "success",
+      "meaning": "Новые параметры панели действуют.",
+      "visibleNextStep": "Проверьте панель на выбранном экране.",
+      "visibleActions": []
+    },
+    {
+      "id": "error",
+      "mode": "editing",
+      "kind": "error",
+      "meaning": "Оболочка не применила настройки.",
+      "visibleNextStep": "Проверьте доступность оболочки и повторите.",
+      "visibleActions": [
+        "retry"
+      ],
+      "requiredAction": "retry",
+      "preserveInput": true
+    }
+  ],
+  "forbidden": [
+    "nested-card",
+    "duplicate-primary-action",
+    "status-by-color-only"
+  ],
+  "success": [
+    "При отказе остаётся прежняя рабочая конфигурация.",
+    "На 100–200% DPI подписи и зоны нажатия соответствуют друг другу.",
+    "Поиск и управление избранным не перегружают параметры панели."
+  ]
+}

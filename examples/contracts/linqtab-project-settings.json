@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "screen": "linqtab/project-settings",
+  "sources": [
+    "client/src/features/project-settings/ProjectSettingsPage.tsx"
+  ],
+  "job": "Изменить свойство проекта и убедиться, что новое значение сохранено.",
+  "primaryAction": "apply",
+  "modes": [
+    {
+      "id": "editing",
+      "label": "Редактирование",
+      "purpose": "Изменить свойство проекта и убедиться, что новое значение сохранено.",
+      "availableActions": [
+        "apply",
+        "retry"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "properties",
+      "role": "content",
+      "purpose": "Плоский список редактируемых свойств с явными подписями."
+    },
+    {
+      "id": "feedback",
+      "role": "feedback",
+      "purpose": "Сообщить результат рядом с полем, сохранив ввод."
+    },
+    {
+      "id": "removal",
+      "role": "danger",
+      "purpose": "Отделить удаление проекта от повседневных правок."
+    }
+  ],
+  "actions": [
+    {
+      "id": "apply",
+      "label": "Изменить поле",
+      "intent": "Сохранить только законченную правку текущего поля.",
+      "group": "changes",
+      "primary": true,
+      "availableIn": [
+        "editing"
+      ],
+      "nextStep": "Показать сохранённое значение у самого поля."
+    },
+    {
+      "id": "retry",
+      "label": "Повторить",
+      "intent": "Повторить попытку без потери ввода.",
+      "group": "recovery",
+      "availableIn": [
+        "editing"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "id": "idle",
+      "mode": "editing",
+      "kind": "idle",
+      "meaning": "Доступные свойства загружены.",
+      "visibleNextStep": "Выберите поле и измените значение.",
+      "visibleActions": [
+        "apply"
+      ],
+      "requiredAction": "apply"
+    },
+    {
+      "id": "busy",
+      "mode": "editing",
+      "kind": "busy",
+      "meaning": "Идёт запись конкретного свойства.",
+      "visibleNextStep": "Продолжите работу с другими полями.",
+      "visibleActions": []
+    },
+    {
+      "id": "success",
+      "mode": "editing",
+      "kind": "success",
+      "meaning": "Поле обновлено, остальные не затронуты.",
+      "visibleNextStep": "Проверьте новое значение в строке.",
+      "visibleActions": []
+    },
+    {
+      "id": "error",
+      "mode": "editing",
+      "kind": "error",
+      "meaning": "Изменение не сохранено на сервере.",
+      "visibleNextStep": "Исправьте ввод и повторите сохранение.",
+      "visibleActions": [
+        "retry"
+      ],
+      "requiredAction": "retry",
+      "preserveInput": true
+    },
+    {
+      "id": "readonly",
+      "mode": "editing",
+      "kind": "readonly",
+      "meaning": "Пользователь не может менять свойства проекта.",
+      "visibleNextStep": "Обратитесь к администратору проекта.",
+      "visibleActions": []
+    }
+  ],
+  "forbidden": [
+    "nested-card",
+    "duplicate-primary-action",
+    "status-by-color-only"
+  ],
+  "success": [
+    "Поздний ответ не сбрасывает другую правку.",
+    "Шаг к удалению проекта отделён от свойств.",
+    "Пользователь без прав видит доступный режим и причину ограничения."
+  ]
+}

@@ -34,12 +34,20 @@ try {
     ["glass", 1440, 940, "glass", 0],
     ["light", 1280, 850, "porcelain", 0],
     ["controls", 1024, 840, "graphite", 1],
+    ["library", 1280, 810, "glass", 8],
     ["phone", 390, 844, "glass", 4],
   ]) {
     await p.setViewportSize({ width: w, height: h });
-    await p.locator(".rail .ws-nav-item").nth(0).click();
+    const navigate = (i) =>
+      w <= 780
+        ? p.locator(".mobile-menu select").selectOption(String(i))
+        : p
+            .locator(".rail .ws-nav-item")
+            .nth([0, 2, 3, 4, 5, 6, 7, 8, 1][i])
+            .click();
+    await navigate(0);
     await p.locator('.preset input[value="' + preset + '"]').check();
-    if (index) await p.locator(".rail .ws-nav-item").nth(index).click();
+    if (index) await navigate(index);
     await p.mouse.move(1, 1);
     await p.evaluate(() => {
       window.scrollTo(0, 0);

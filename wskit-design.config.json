@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sourceRoots": [
+    "studio",
+    "src"
+  ],
+  "contracts": [
+    "examples/contracts"
+  ],
+  "presets": [
+    "examples/presets"
+  ],
+  "controlRoots": [
+    "src/components.tsx",
+    "src/components.css",
+    "src/generated.css",
+    "studio/preview.css"
+  ]
+}

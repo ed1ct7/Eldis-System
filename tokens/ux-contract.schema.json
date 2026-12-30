@@ -3,12 +3,37 @@
   "title": "wskit UX contract v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "screen", "job", "primaryAction", "modes", "regions", "actions", "states"],
+  "required": [
+    "version",
+    "screen",
+    "job",
+    "primaryAction",
+    "modes",
+    "regions",
+    "actions",
+    "states",
+    "sources",
+    "success",
+    "forbidden"
+  ],
   "properties": {
-    "version": { "const": 1 },
-    "screen": { "type": "string", "pattern": "^[a-z][a-z0-9._/-]{1,120}$" },
-    "job": { "type": "string", "minLength": 12, "maxLength": 240 },
-    "primaryAction": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "version": {
+      "const": 1
+    },
+    "screen": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._/-]{1,120}$"
+    },
+    "job": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 240
+    },
+    "primaryAction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
     "modes": {
       "type": "array",
       "minItems": 1,
@@ -16,13 +41,41 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "label", "purpose", "availableActions"],
+        "required": [
+          "id",
+          "label",
+          "purpose",
+          "availableActions"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,48}$" },
-          "label": { "type": "string", "minLength": 1, "maxLength": 80 },
-          "purpose": { "type": "string", "minLength": 12, "maxLength": 240 },
-          "availableActions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-          "exclusiveWith": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,48}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 240
+          },
+          "availableActions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "exclusiveWith": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
         }
       }
     },
@@ -33,12 +86,39 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "role", "purpose"],
+        "required": [
+          "id",
+          "role",
+          "purpose"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,48}$" },
-          "role": { "enum": ["navigation", "status", "primary", "content", "secondary", "feedback", "danger"] },
-          "purpose": { "type": "string", "minLength": 12, "maxLength": 240 },
-          "maxDensity": { "enum": ["low", "normal", "high"] }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,48}$"
+          },
+          "role": {
+            "enum": [
+              "navigation",
+              "status",
+              "primary",
+              "content",
+              "secondary",
+              "feedback",
+              "danger"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 240
+          },
+          "maxDensity": {
+            "enum": [
+              "low",
+              "normal",
+              "high"
+            ]
+          }
         }
       }
     },
@@ -49,16 +129,55 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "label", "intent", "group", "availableIn"],
+        "required": [
+          "id",
+          "label",
+          "intent",
+          "group",
+          "availableIn"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,64}$" },
-          "label": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "intent": { "type": "string", "minLength": 8, "maxLength": 240 },
-          "group": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,48}$" },
-          "primary": { "type": "boolean" },
-          "availableIn": { "type": "array", "minItems": 1, "items": { "type": "string" }, "uniqueItems": true },
-          "mutuallyExclusiveWith": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-          "nextStep": { "type": "string", "minLength": 8, "maxLength": 180 }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,64}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "intent": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 240
+          },
+          "group": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,48}$"
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "availableIn": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "mutuallyExclusiveWith": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "nextStep": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 180
+          }
         }
       }
     },
@@ -69,25 +188,88 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "meaning", "visibleNextStep"],
+        "required": [
+          "id",
+          "meaning",
+          "visibleNextStep",
+          "mode",
+          "kind",
+          "visibleActions"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{1,48}$" },
-          "meaning": { "type": "string", "minLength": 12, "maxLength": 240 },
-          "visibleNextStep": { "type": "string", "minLength": 8, "maxLength": 180 },
-          "requiredAction": { "type": "string" },
-          "preserveInput": { "type": "boolean" }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,48}$"
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 240
+          },
+          "visibleNextStep": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 180
+          },
+          "requiredAction": {
+            "type": "string"
+          },
+          "preserveInput": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "visibleActions": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "kind": {
+            "enum": [
+              "idle",
+              "empty",
+              "busy",
+              "success",
+              "error",
+              "readonly"
+            ]
+          }
         }
       }
     },
     "forbidden": {
       "type": "array",
-      "items": { "enum": ["duplicate-primary-action", "nested-card", "technical-id-as-label", "status-by-color-only", "silent-mode-switch"] },
+      "items": {
+        "enum": [
+          "duplicate-primary-action",
+          "nested-card",
+          "technical-id-as-label",
+          "status-by-color-only",
+          "silent-mode-switch"
+        ]
+      },
       "uniqueItems": true
     },
     "success": {
       "type": "array",
       "minItems": 1,
-      "items": { "type": "string", "minLength": 8, "maxLength": 180 }
+      "items": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 180
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?!.*[.][.])(?!/)[^:\\\\]+$"
+      }
     }
   }
 }

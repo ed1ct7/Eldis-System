@@ -3,3 +3,5 @@ native/target/
 test-results/
 *.tmp
 .env*
+
+.wskit-design-cache/

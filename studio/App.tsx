@@ -44,7 +44,8 @@ import {
   type Accent,
   type Preset,
 } from "../src/index.js";
-const STORE = "wskit.design.v1";
+import { Library, initialLibrary, store } from "./Library.js";
+import { studioVersion, type PresetLibrary } from "../src/index.js";
 const options = [
   ["Оформление", SwatchBook],
   ["Компоненты", Blocks],
@@ -54,6 +55,7 @@ const options = [
   ["Linqtab", Columns3],
   ["TunDeck", ShieldCheck],
   ["Правила", BookOpen],
+  ["Библиотека", Layers],
 ] as const;
 const accentNames = {
   auto: "По теме",
@@ -704,17 +706,25 @@ function Guide() {
   );
 }
 function Studio() {
-  const [page, go] = useState(0),
+  const [page, go] = useState(location.hash === "#library" ? 8 : 0),
     [notice, announce] = useState(""),
     [confirm, ask] = useState(false);
-  const [theme, update] = useState<Appearance>(() => {
+  const [boot] = useState(initialLibrary);
+  const [lib, update] = useState(boot.lib),
+    [warning, warn] = useState(boot.error);
+  const theme = lib.current.theme;
+  function save(next: PresetLibrary) {
+    update(next);
+    if (boot.error) return;
     try {
-      const s = localStorage.getItem(STORE);
-      return s ? parseTheme(s) : { ...defaults };
+      localStorage.setItem(store, JSON.stringify(next));
+      warn("");
     } catch {
-      return { ...defaults };
+      warn(
+        "Сохранение недоступно. Изменения действуют в этой вкладке. Скачайте копию пресета.",
+      );
     }
-  });
+  }
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!notice) return;
@@ -723,13 +733,12 @@ function Studio() {
   }, [notice]);
   function change(patch: Partial<Appearance>) {
     const next = parseTheme({ ...theme, ...patch });
-    update(next);
-    try {
-      localStorage.setItem(STORE, JSON.stringify(next));
-      announce("Тема сохранена в браузере");
-    } catch {
-      announce("Тема действует в этой вкладке");
-    }
+    save({
+      ...lib,
+      current: { ...lib.current, theme: next },
+      undo: lib.undo?.selected.includes("theme") ? undefined : lib.undo,
+    });
+    announce("Тема изменена");
   }
   async function read(file: File) {
     try {
@@ -751,17 +760,20 @@ function Studio() {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     announce("Тема экспортирована");
   }
+  function navigate(i: number) {
+    go(i);
+    if (i === 8 || location.hash === "#library")
+      history.replaceState(
+        null,
+        "",
+        i === 8 ? "#library" : location.href.split("#")[0],
+      );
+    announce("");
+  }
   const section = (i: number) => {
     const [title, Icon] = options[i];
     return (
-      <NavItem
-        key={i}
-        current={i === page}
-        onClick={() => {
-          go(i);
-          announce("");
-        }}
-      >
+      <NavItem key={i} current={i === page} onClick={() => navigate(i)}>
         <Icon />
         {title}
       </NavItem>
@@ -777,15 +789,28 @@ function Studio() {
               <Mark />
               wskit <span>Design</span>
             </div>
+            <div className="mobile-menu">
+              <Select
+                aria-label="Раздел"
+                value={page}
+                onChange={(e) => navigate(+e.currentTarget.value)}
+              >
+                {[0, 8, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  <option key={i} value={i}>
+                    {options[i][0]}
+                  </option>
+                ))}
+              </Select>
+            </div>
             <Sidebar label="Разделы">
               <div className="caption">Система</div>
-              {[0, 1, 2, 3].map(section)}
+              {[0, 8, 1, 2, 3].map(section)}
               <div className="caption">Примеры</div>
               {[4, 5, 6].map(section)}
               <div className="end">{section(7)}</div>
             </Sidebar>
             <div className="version">
-              wskit Design <span>v0.1.1</span>
+              wskit Design <span>v{studioVersion}</span>
             </div>
           </aside>
           <div className="workspace">
@@ -796,34 +821,38 @@ function Studio() {
                 <ChevronRight size={14} />
                 <strong>{options[page][0]}</strong>
               </div>
-              <Toolbar label="Управление темой">
-                <IconButton
-                  label="Сбросить тему"
-                  title="Сбросить тему"
-                  onClick={() => ask(true)}
-                >
-                  <RotateCcw />
-                </IconButton>
-                <Button onClick={() => input.current?.click()}>
-                  <Import />
-                  Импорт
-                </Button>
-                <input
-                  hidden
-                  type="file"
-                  accept=".json,application/json"
-                  ref={input}
-                  onChange={(e) => {
-                    const f = e.currentTarget.files?.[0];
-                    if (f) void read(f);
-                    e.currentTarget.value = "";
-                  }}
-                />
-                <Button variant="primary" onClick={download}>
-                  <ArrowDownToLine />
-                  Скачать тему
-                </Button>
-              </Toolbar>
+              {page === 8 ? (
+                <span className="lib-mode">Локально · только в студии</span>
+              ) : (
+                <Toolbar label="Управление темой">
+                  <IconButton
+                    label="Сбросить тему"
+                    title="Сбросить тему"
+                    onClick={() => ask(true)}
+                  >
+                    <RotateCcw />
+                  </IconButton>
+                  <Button onClick={() => input.current?.click()}>
+                    <Import />
+                    Импорт
+                  </Button>
+                  <input
+                    hidden
+                    type="file"
+                    accept=".json,application/json"
+                    ref={input}
+                    onChange={(e) => {
+                      const f = e.currentTarget.files?.[0];
+                      if (f) void read(f);
+                      e.currentTarget.value = "";
+                    }}
+                  />
+                  <Button variant="primary" onClick={download}>
+                    <ArrowDownToLine />
+                    Скачать тему
+                  </Button>
+                </Toolbar>
+              )}
             </header>
             <main className="ws-content">
               <div className="inner">
@@ -841,6 +870,7 @@ function Studio() {
                       "Linqtab  /  Настройки проекта",
                       "TunDeck  /  Настройки клиента",
                       "Базовые принципы для разработки интерфейсов.",
+                      "Выберите пресет и отметьте, какие настройки перенести.",
                     ][page]
                   }
                 </p>
@@ -854,6 +884,8 @@ function Studio() {
                   </div>
                 ))}
                 {page === 7 && <Guide />}
+                {warning && <p role="alert">{warning}</p>}
+                {page === 8 && <Library lib={lib} save={save} />}
               </div>
             </main>
           </div>
