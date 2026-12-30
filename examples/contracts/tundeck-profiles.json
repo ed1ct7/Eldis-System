@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "screen": "tundeck/profiles",
+  "job": "Выбрать рабочий VPN-сервер и подключиться без понимания внутренней архитектуры клиента.",
+  "primaryAction": "connect",
+  "modes": [
+    { "id": "managed", "label": "Встроенный клиент", "purpose": "TunDeck сам выбирает и запускает сервер.", "availableActions": ["connect", "choose-server", "open-subscriptions"] },
+    { "id": "external", "label": "Внешний клиент", "purpose": "Соединением управляет v2rayN, а TunDeck показывает только доступное состояние.", "availableActions": ["change-mode", "open-connection"], "exclusiveWith": ["managed"] }
+  ],
+  "regions": [
+    { "id": "status", "role": "status", "purpose": "Показать, подключён ли VPN, какой сервер активен и что пользователь может сделать дальше." },
+    { "id": "servers", "role": "content", "purpose": "Дать выбрать сервер, сравнить задержку и увидеть выбранный вариант." },
+    { "id": "actions", "role": "primary", "purpose": "Содержать одно главное действие текущего состояния соединения." },
+    { "id": "feedback", "role": "feedback", "purpose": "Показать ошибку источника или причину недоступности следующего шага." }
+  ],
+  "actions": [
+    { "id": "connect", "label": "Подключить", "intent": "Запустить VPN на выбранном сервере.", "group": "connection", "primary": true, "availableIn": ["managed"], "nextStep": "Показать состояние «Подключено» и активный сервер." },
+    { "id": "disconnect", "label": "Отключить", "intent": "Остановить активное VPN-соединение.", "group": "connection", "primary": true, "availableIn": ["managed"], "nextStep": "Показать состояние «Нет подключения»." },
+    { "id": "choose-server", "label": "Выбрать сервер", "intent": "Изменить сервер до подключения.", "group": "server", "availableIn": ["managed"] },
+    { "id": "open-subscriptions", "label": "Открыть подписки", "intent": "Перейти к добавлению и обновлению источников серверов.", "group": "navigation", "availableIn": ["managed", "external"] },
+    { "id": "change-mode", "label": "Изменить способ", "intent": "Открыть настройку клиента до изменения активного соединения.", "group": "navigation", "availableIn": ["external"] }
+  ],
+  "states": [
+    { "id": "disconnected", "meaning": "VPN не подключён, сервер можно выбрать.", "visibleNextStep": "Выберите сервер и нажмите «Подключить».", "requiredAction": "connect" },
+    { "id": "connecting", "meaning": "Подключение выполняется и повторный запуск заблокирован.", "visibleNextStep": "Дождитесь результата или отмените подключение.", "preserveInput": true },
+    { "id": "connected", "meaning": "VPN подключён к конкретному серверу.", "visibleNextStep": "Можно продолжить работу или нажать «Отключить».", "requiredAction": "disconnect" },
+    { "id": "invalid-source", "meaning": "Источник вернул запись, которую нельзя использовать как сервер.", "visibleNextStep": "Откройте подписки и исправьте источник. Запись не показывается как доступный сервер." }
+  ],
+  "forbidden": ["duplicate-primary-action", "technical-id-as-label", "status-by-color-only", "silent-mode-switch"],
+  "success": ["Пользователь понимает состояние VPN без чтения технических параметров.", "В группе подключения отображается не более одной основной кнопки.", "Неиспользуемый внешний клиент не смешивается с управлением встроенным ядром."]
+}

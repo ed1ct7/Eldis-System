@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "kind": "wskit.preset",
+  "id": "arctic-glass",
+  "name": "Arctic Glass",
+  "author": "wskit",
+  "description": "Спокойное стеклянное оформление для рабочего окружения.",
+  "compatibility": { "minWskitVersion": "0.1.0", "apps": ["wskit", "linqtab", "tundeck", "onecommander"] },
+  "theme": {
+    "version": 1,
+    "preset": "glass",
+    "density": "normal",
+    "accent": "aqua",
+    "radius": 6,
+    "blur": 28,
+    "transparency": true,
+    "motion": true
+  },
+  "layout": { "panel": "top", "launcher": "center", "dock": "none", "widgets": ["clock", "workspaces"] },
+  "profile": { "name": "Работа", "behavior": "work", "hotkeys": [] },
+  "preview": { "images": ["previews/arctic-glass.png"], "accent": "#67E5D2" },
+  "safety": {
+    "arbitraryCode": false,
+    "networkPolicy": "none",
+    "preserveLocalConfig": ["network", "credentials", "hotkeys", "profiles", "app-data"],
+    "rollback": "required"
+  }
+}
