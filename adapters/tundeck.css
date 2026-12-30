@@ -5,12 +5,14 @@
   --surface: var(--ws-paper);
   --surface-2: var(--ws-control-bg);
   --surface-raised: var(--ws-paper);
+  --surface-active: var(--ws-surface-active);
   --input-bg: var(--ws-control-bg);
   --border: var(--ws-edge);
   --border-strong: var(--ws-outline);
   --text: var(--ws-text);
   --text-muted: var(--ws-sub);
-  --text-faint: var(--ws-sub);
+  --text-faint: var(--ws-text-disabled);
+  --text-disabled: var(--ws-text-disabled);
   --accent: var(--ws-accent);
   --accent-hover: color-mix(in srgb, var(--ws-accent) 85%, var(--ws-text));
   --accent-text: var(--ws-on-accent);
@@ -24,7 +26,7 @@
   --warn-soft: color-mix(in srgb, var(--ws-warn) 11%, var(--ws-canvas));
   --danger-soft: color-mix(in srgb, var(--ws-danger) 11%, var(--ws-canvas));
   --idle-soft: var(--ws-paper);
-  --radius-s: calc(var(--ws-radius) - 2px);
+  --radius-s: max(0px, calc(var(--ws-radius) - 2px));
   --radius: var(--ws-radius);
   --radius-l: var(--ws-panel-radius);
   --text-xs: var(--ws-font-caption);

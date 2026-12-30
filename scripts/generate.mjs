@@ -16,16 +16,46 @@ const keys = Object.keys,
   entries = Object.entries;
 const presets = keys(spec.presets),
   accents = ["auto", ...keys(spec.accents)],
-  densities = keys(spec.density);
-const properties = {
+  densities = keys(spec.density),
+  radii = spec.radii,
+  surfaceStyles = spec.surfaceStyles;
+const hexColor = { type: "string", pattern: "^#[0-9A-Fa-f]{6}$" };
+const paletteOverrideKeys = [
+  "canvas",
+  "paper",
+  "rail",
+  "control",
+  "hover",
+  "surfaceActive",
+  "text",
+  "sub",
+  "textDisabled",
+  "edge",
+  "outline",
+  "ok",
+  "warn",
+  "danger",
+  "accent",
+  "onAccent",
+];
+const required = {
   version: { const: spec.version },
   preset: { enum: presets },
   density: { enum: densities },
   accent: { enum: accents },
-  radius: { enum: [4, 6, 8] },
+  radius: { enum: radii },
   blur: { type: "integer", minimum: 0, maximum: 48 },
   transparency: { type: "boolean" },
   motion: { type: "boolean" },
+};
+const properties = {
+  ...required,
+  surfaceStyle: { enum: surfaceStyles },
+  paletteOverrides: {
+    type: "object",
+    additionalProperties: false,
+    properties: Object.fromEntries(paletteOverrideKeys.map((k) => [k, hexColor])),
+  },
 };
 write(
   "tokens/appearance.schema.json",
@@ -36,7 +66,7 @@ write(
       type: "object",
       additionalProperties: false,
       properties,
-      required: keys(properties),
+      required: keys(required),
     },
     null,
     2,
@@ -91,7 +121,7 @@ let out =
       }),
   );
 for (const [id, p] of entries(spec.presets)) {
-  const { light, glass, name, defaultAccent, ...colors } = p,
+  const { light, glass, name, defaultAccent, surfaceStyle, ...colors } = p,
     base = '[data-ws-preset="' + id + '"]',
     key = light ? "light" : "dark";
   out += block(
@@ -116,12 +146,13 @@ for (const [id, p] of entries(spec.presets)) {
 }
 for (const [id, row] of entries(spec.density))
   out += block('[data-ws-density="' + id + '"]', css(row, "px"));
-for (const k of [4, 6, 8])
+for (const k of radii)
   out += block('[data-ws-radius="' + k + '"]', css({ radius: k + "px" }));
 for (let i = 0; i <= 48; i++)
   out += block('[data-ws-blur="' + i + '"]', css({ blur: i + "px" }));
 write("src/generated.css", out);
 const cap = (s) => s[0].toUpperCase() + s.slice(1),
+  snake = (s) => s.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase()),
   hex = (s) => "Color(0x" + s.slice(1) + ")";
 const en = (name, values) =>
   '#[derive(serde::Serialize,serde::Deserialize,Debug,Clone,Copy,PartialEq,Eq)] #[serde(rename_all="lowercase")] pub enum ' +
@@ -135,7 +166,8 @@ let rs =
   "\n" +
   en("Preset", presets) +
   en("Accent", accents) +
-  en("Density", densities);
+  en("Density", densities) +
+  en("SurfaceStyle", surfaceStyles);
 const d = spec.defaults;
 rs +=
   "impl Default for Appearance {fn default()->Self {Self{version:" +
@@ -154,10 +186,10 @@ rs +=
   d.transparency +
   ",motion:" +
   d.motion +
-  "}}}";
+  ",surface_style:None,palette_overrides:None}}}";
 const fields = (obj) =>
   entries(obj)
-    .map(([k, v]) => k + ":" + v)
+    .map(([k, v]) => snake(k) + ":" + v)
     .join(",");
 rs +=
   "impl Density{pub const fn metrics(self)->Metrics{match self{" +
@@ -166,10 +198,14 @@ rs +=
     .join(",") +
   "}}}";
 rs +=
-  "impl Preset{pub const fn colors(self,accent:Accent)->Palette{match self{" +
+  "impl Preset{pub const fn default_surface_style(self)->SurfaceStyle{match self{" +
+  entries(spec.presets)
+    .map(([id, p]) => "Self::" + cap(id) + "=>SurfaceStyle::" + cap(p.surfaceStyle))
+    .join(",") +
+  "}}pub const fn colors(self,accent:Accent)->Palette{match self{" +
   entries(spec.presets)
     .map(([id, p]) => {
-      const { name, light, glass, defaultAccent, ...colors } = p,
+      const { name, light, glass, defaultAccent, surfaceStyle, ...colors } = p,
         key = light ? "light" : "dark";
       const color = hex(spec.accents[defaultAccent][key]);
       return (
@@ -200,6 +236,7 @@ rs +=
     })
     .join(",") +
   "}}}";
+rs += "pub const RADII:[u8;" + radii.length + "]=[" + radii + "];";
 rs += "pub const SPACE:[u16;" + spec.space.length + "]=[" + spec.space + "];";
 for (const [k, v] of entries({ ...spec.type, ...spec.metrics }))
   rs +=

@@ -4,9 +4,11 @@
   --color-bg-card: var(--ws-paper);
   --color-bg-input: var(--ws-control-bg);
   --color-bg-hover: var(--ws-hover);
+  --color-bg-active: var(--ws-surface-active);
   --color-bg-sidebar: var(--ws-rail);
   --color-text: var(--ws-text);
   --color-text-muted: var(--ws-sub);
+  --color-text-disabled: var(--ws-text-disabled);
   --color-border: var(--ws-edge);
   --color-border-strong: var(--ws-outline);
   --color-surface: var(--ws-paper);

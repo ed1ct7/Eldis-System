@@ -6,12 +6,32 @@ const hex = (x) => parseInt(x.slice(1), 16),
 for (const preset of Object.keys(system.presets))
   for (const accent of ["auto", ...Object.keys(system.accents)])
     for (const density of Object.keys(system.density))
-      for (const radius of [4, 6, 8])
+      for (const radius of system.radii)
         rows.push({ ...defaults, preset, accent, density, radius });
 rows.push(
   { ...defaults, blur: 0 },
   { ...defaults, transparency: false },
   { ...defaults, motion: false },
+  { ...defaults, surfaceStyle: "solid" },
+  { ...defaults, surfaceStyle: "flat" },
+  { ...defaults, surfaceStyle: "outline" },
+  { ...defaults, preset: "graphite", surfaceStyle: "glass" },
+  {
+    ...defaults,
+    preset: "graphite",
+    radius: 0,
+    blur: 0,
+    transparency: false,
+    motion: false,
+    surfaceStyle: "flat",
+    paletteOverrides: {
+      canvas: "#0B0F0C",
+      text: "#8CFF9E",
+      accent: "#00FF66",
+      surfaceActive: "#12241A",
+      textDisabled: "#4F785A",
+    },
+  },
 );
 const result = spawnSync(
   "cargo",
@@ -42,6 +62,9 @@ rows.forEach((v, i) => {
     onAccent: hex(t.onAccent),
     canvas: hex(t.palette.canvas),
     text: hex(t.palette.text),
+    surfaceActive: hex(t.palette.surfaceActive),
+    textDisabled: hex(t.palette.textDisabled),
+    surfaceStyle: t.surfaceStyle,
     radius: v.radius,
     height: t.metrics.control,
     row: t.metrics.row,

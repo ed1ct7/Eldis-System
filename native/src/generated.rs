@@ -24,6 +24,14 @@ pub enum Density {
     Normal,
     Compact,
 }
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum SurfaceStyle {
+    Solid,
+    Glass,
+    Flat,
+    Outline,
+}
 impl Default for Appearance {
     fn default() -> Self {
         Self {
@@ -35,6 +43,8 @@ impl Default for Appearance {
             blur: 28,
             transparency: true,
             motion: true,
+            surface_style: None,
+            palette_overrides: None,
         }
     }
 }
@@ -59,6 +69,15 @@ impl Density {
     }
 }
 impl Preset {
+    pub const fn default_surface_style(self) -> SurfaceStyle {
+        match self {
+            Self::Glass => SurfaceStyle::Glass,
+            Self::Graphite => SurfaceStyle::Solid,
+            Self::Porcelain => SurfaceStyle::Solid,
+            Self::Oled => SurfaceStyle::Flat,
+            Self::Contrast => SurfaceStyle::Outline,
+        }
+    }
     pub const fn colors(self, accent: Accent) -> Palette {
         match self {
             Self::Glass => Palette {
@@ -67,8 +86,10 @@ impl Preset {
                 rail: Color(0x111D30),
                 control: Color(0x253345),
                 hover: Color(0x314359),
+                surface_active: Color(0x21374A),
                 text: Color(0xF3F8FF),
                 sub: Color(0xBAC9DE),
+                text_disabled: Color(0x7E91AA),
                 edge: Color(0x344256),
                 outline: Color(0x778BA5),
                 ok: Color(0x73E2AD),
@@ -92,8 +113,10 @@ impl Preset {
                 rail: Color(0x16181D),
                 control: Color(0x2A3039),
                 hover: Color(0x343C48),
+                surface_active: Color(0x243242),
                 text: Color(0xF6F7F9),
                 sub: Color(0xC0C7D2),
+                text_disabled: Color(0x6A7588),
                 edge: Color(0x3B404A),
                 outline: Color(0x858D9C),
                 ok: Color(0x75DEAA),
@@ -117,8 +140,10 @@ impl Preset {
                 rail: Color(0xEEF1F5),
                 control: Color(0xFFFFFF),
                 hover: Color(0xE4EAF2),
+                surface_active: Color(0xD4E9E7),
                 text: Color(0x192338),
                 sub: Color(0x495970),
+                text_disabled: Color(0x6B7688),
                 edge: Color(0xD7DFE7),
                 outline: Color(0x728199),
                 ok: Color(0x086744),
@@ -142,8 +167,10 @@ impl Preset {
                 rail: Color(0x08080B),
                 control: Color(0x15151A),
                 hover: Color(0x24242E),
+                surface_active: Color(0x1B1F2E),
                 text: Color(0xF8F9FF),
                 sub: Color(0xBFC1D2),
+                text_disabled: Color(0x6F738A),
                 edge: Color(0x303039),
                 outline: Color(0x828698),
                 ok: Color(0x70E8A6),
@@ -167,8 +194,10 @@ impl Preset {
                 rail: Color(0x000000),
                 control: Color(0x000000),
                 hover: Color(0x181818),
+                surface_active: Color(0x262626),
                 text: Color(0xFFFFFF),
                 sub: Color(0xFFFFFF),
+                text_disabled: Color(0xB8B8B8),
                 edge: Color(0xFFFFFF),
                 outline: Color(0xFFFFFF),
                 ok: Color(0xA2FFB8),
@@ -182,6 +211,7 @@ impl Preset {
         }
     }
 }
+pub const RADII: [u8; 4] = [0, 4, 6, 8];
 pub const SPACE: [u16; 8] = [0, 4, 8, 12, 16, 24, 32, 48];
 pub const CAPTION: u16 = 12;
 pub const BODY: u16 = 14;

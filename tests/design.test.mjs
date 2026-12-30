@@ -8,19 +8,42 @@ import {
   resolve,
   system,
   attributes,
+  overrideVars,
   contrast,
 } from "../dist/index.js";
 import { audit } from "../scripts/lint.mjs";
 const schema = new Ajv().compile(
   JSON.parse(fs.readFileSync("tokens/appearance.schema.json", "utf8")),
 );
-test("Contract v1: both validators accept the same presets, exact keys and bounded geometry", () => {
+test("Contract v1: both validators accept the same presets, exact keys, optional v0.3 fields and bounded geometry", () => {
   assert.deepEqual(
     parseTheme(fs.readFileSync("tokens/appearance.json", "utf8")),
     defaults,
   );
+  for (const ok of [
+    { ...defaults, radius: 0 },
+    { ...defaults, surfaceStyle: "flat" },
+    { ...defaults, surfaceStyle: "outline" },
+    { ...defaults, preset: "graphite", surfaceStyle: "glass" },
+    {
+      ...defaults,
+      radius: 0,
+      surfaceStyle: "flat",
+      paletteOverrides: {
+        canvas: "#0B0F0C",
+        text: "#8CFF9E",
+        accent: "#00FF66",
+        surfaceActive: "#12241A",
+        textDisabled: "#4F785A",
+      },
+    },
+  ]) {
+    assert.equal(schema(ok), true, JSON.stringify(ok));
+    assert.deepEqual(parseTheme(ok), ok);
+  }
   for (const entry of [
     { radius: 7 },
+    { radius: 2 },
     { preset: "missing" },
     { motion: 1 },
     { blur: -1 },
@@ -32,20 +55,30 @@ test("Contract v1: both validators accept the same presets, exact keys and bound
     { version: 2 },
     { preset: null },
     { accent: ["auto"] },
+    { surfaceStyle: "acrylic" },
+    { surfaceStyle: null },
+    { paletteOverrides: null },
+    { paletteOverrides: [] },
+    { paletteOverrides: { canvas: "#fff" } },
+    { paletteOverrides: { canvas: "url(https://example.invalid/x)" } },
+    { paletteOverrides: { canvas: "javascript:alert(1)" } },
+    { paletteOverrides: { canvas: "#112233FF" } },
+    { paletteOverrides: { font: "C:/Windows/Fonts/a.ttf" } },
+    { paletteOverrides: { unknown: "#112233" } },
   ]) {
     const v = { ...defaults, ...entry };
-    assert.equal(schema(v), false);
-    assert.throws(() => parseTheme(v));
+    assert.equal(schema(v), false, JSON.stringify(entry));
+    assert.throws(() => parseTheme(v), JSON.stringify(entry));
   }
   assert.throws(() => parseTheme("{}"));
   assert.throws(() => parseTheme("bad"));
 });
-test("180 combinations have safe text, state and outline colors", () => {
+test("240 combinations have safe text, active/disabled separation and outline colors", () => {
   let count = 0;
   for (const preset of Object.keys(system.presets))
     for (const accent of ["auto", ...Object.keys(system.accents)])
       for (const density of Object.keys(system.density))
-        for (const radius of [4, 6, 8]) {
+        for (const radius of system.radii) {
           const x = { ...defaults, preset, accent, density, radius };
           assert(schema(x));
           const t = resolve(x),
@@ -55,7 +88,16 @@ test("180 combinations have safe text, state and outline colors", () => {
               contrast(a, b) >= r,
               [preset, accent, a, b, contrast(a, b)].join(" "),
             );
-          for (const bg of [p.canvas, p.control, p.rail, p.paper, p.hover]) {
+          assert.notEqual(p.surfaceActive, p.hover, preset);
+          assert.notEqual(p.textDisabled, p.sub, preset);
+          for (const bg of [
+            p.canvas,
+            p.control,
+            p.rail,
+            p.paper,
+            p.hover,
+            p.surfaceActive,
+          ]) {
             ratio(p.text, bg);
             ratio(p.sub, bg);
           }
@@ -69,15 +111,31 @@ test("180 combinations have safe text, state and outline colors", () => {
           assert.equal(Number(attributes(x)["data-ws-radius"]), radius);
           count++;
         }
-  assert.equal(count, 180);
+  assert.equal(count, 240);
 });
-test("Reduced transparency, zero blur, forced colors and reduced motion outrank glass", () => {
+test("Reduced transparency, zero blur, forced colors, surfaceStyle and reduced motion outrank glass", () => {
   assert(resolve(defaults).glass);
+  assert(!resolve({ ...defaults, surfaceStyle: "solid" }).glass);
+  assert(!resolve({ ...defaults, surfaceStyle: "flat" }).glass);
+  assert(!resolve({ ...defaults, surfaceStyle: "outline" }).glass);
+  assert(resolve({ ...defaults, preset: "graphite", surfaceStyle: "glass" }).glass);
+  assert.equal(
+    attributes({ ...defaults, surfaceStyle: "flat" })["data-ws-surface"],
+    "flat",
+  );
   assert(!resolve(defaults, { reduceTransparency: true }).glass);
   assert(!resolve({ ...defaults, blur: 0 }).glass);
-  const hc = resolve(defaults, { forcedColors: true });
+  const custom = {
+    ...defaults,
+    paletteOverrides: { canvas: "#0B0F0C", text: "#8CFF9E" },
+  };
+  assert.equal(resolve(custom).palette.canvas, "#0B0F0C");
+  assert.equal(overrideVars(custom)["--ws-canvas"], "#0B0F0C");
+  const hc = resolve(custom, { forcedColors: true });
   assert(!hc.glass && !hc.motion);
   assert.equal(hc.preset, "contrast");
+  assert.equal(hc.material, "system-contrast");
+  assert.equal(hc.palette.canvas, system.presets.contrast.canvas);
   assert(!resolve(defaults, { reduceMotion: true }).motion);
 });
 test("Glass nav text stays legible at the bright extreme", () => {

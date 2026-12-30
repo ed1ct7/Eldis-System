@@ -2,18 +2,20 @@ import {
   useEffect,
   useId,
   useRef,
+  type CSSProperties,
   type ReactNode,
   type ComponentPropsWithoutRef,
 } from "react";
-import { attributes, type Appearance } from "./theme.js";
+import { attributes, overrideVars, type Appearance } from "./theme.js";
 type Children = { children: ReactNode };
 type Named = Children & { label: string };
 export function ThemeRoot({
   theme,
   children,
 }: { theme: Appearance } & Children) {
+  const style = overrideVars(theme) as CSSProperties | undefined;
   return (
-    <div {...attributes(theme)} className="ws-root">
+    <div {...attributes(theme)} style={style} className="ws-root">
       {children}
     </div>
   );

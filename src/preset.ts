@@ -49,7 +49,7 @@ export interface PresetApplyPlan {
 }
 
 import checkManifest from "./preset-check.js";
-export const studioVersion = "0.2.0";
+export const studioVersion = "0.3.0";
 export const manifestLimit = 16384;
 const sections: PresetSection[] = ["theme", "layout", "profile"];
 const protectedKeys: PresetManifest["safety"]["preserveLocalConfig"] = [

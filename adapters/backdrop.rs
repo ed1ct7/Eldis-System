@@ -1,6 +1,8 @@
 //! Optional Windows 11 host adapter. It sets policy only on an owned window.
 //! Only the frame/chrome may reveal the backdrop. Fill the client content opaquely.
 //! The caller tracks whether it has previously set a backdrop before clearing it.
+//! Note: `wskit` itself uses its own more complete `wskit-ui-win/src/dwm_window.rs`
+//! (MicaAlt, Energy Saver, High Contrast/transparency guards, typed fallback reasons).
 use windows::Win32::Foundation::HWND;
 use windows::Win32::Graphics::Dwm::{
     DWM_SYSTEMBACKDROP_TYPE, DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW,
