@@ -2,6 +2,7 @@
 name = "wskit-design"
 version = "0.3.0"
 edition = "2024"
+license = "MIT OR Apache-2.0"
 description = "Shared wskit appearance contract and logical control geometry"
 publish = false
 
