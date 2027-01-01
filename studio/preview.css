@@ -819,11 +819,10 @@ body {
   font-size: 11px;
   line-height: 1;
   position: absolute;
-  background: var(--ws-paper);
+  background: var(--ws-material-panel);
   box-shadow: 0 6px 20px #06182822;
 }
 .scene[data-ws-material="glass"] :is(.scene-bar, .scene-dock, .scene-launch) {
-  background: color-mix(in srgb, var(--ws-paper) 80%, transparent);
   backdrop-filter: blur(12px);
 }
 .scene svg:not(.hills) {

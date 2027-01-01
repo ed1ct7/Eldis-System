@@ -39,11 +39,18 @@ export interface Appearance {
 }
 export declare const defaults: Readonly<Appearance>;
 export declare function parseTheme(value: unknown): Appearance;
+export type MaterialRole = keyof typeof system.materials;
+export type MaterialLayer = {
+    color: string;
+    opacity: number;
+    opaque: string;
+};
 export declare function resolve(t: Appearance, env?: {
     forcedColors?: boolean;
     reduceTransparency?: boolean;
     reduceMotion?: boolean;
 }): {
+    layers: Record<"hover" | "panel" | "navigation" | "header" | "content" | "search" | "active" | "pressed" | "focus" | "highlight" | "stroke", MaterialLayer>;
     preset: "glass" | "graphite" | "porcelain" | "oled" | "contrast";
     palette: {
         readonly name: "Стекло";

@@ -58,6 +58,12 @@ assert.equal(native.length, rows.length);
 rows.forEach((v, i) => {
   const t = resolve(v);
   assert.deepEqual(native[i], {
+    layers: Object.entries(t.layers).map(([role, layer]) => [
+      role,
+      hex(layer.color),
+      layer.opacity,
+      hex(layer.opaque),
+    ]),
     accent: hex(t.accent),
     onAccent: hex(t.onAccent),
     canvas: hex(t.palette.canvas),

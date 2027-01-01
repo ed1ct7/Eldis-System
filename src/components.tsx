@@ -144,6 +144,30 @@ export function Sidebar({ children, label }: Named) {
     </nav>
   );
 }
+export function ApplicationRow({
+  name,
+  selected,
+  onSelect,
+  icon,
+}: {
+  name: string;
+  selected: boolean;
+  onSelect: () => void;
+  icon?: ReactNode;
+}) {
+  return (
+    <button
+      className="ws-nav-item"
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+    >
+      {icon && <span aria-hidden="true">{icon}</span>}
+      <span>{name}</span>
+      {selected && <span aria-hidden="true">✓</span>}
+    </button>
+  );
+}
 export function NavItem({
   children,
   current = false,

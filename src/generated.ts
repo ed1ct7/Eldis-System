@@ -13,6 +13,66 @@ export const system = {
     "flat",
     "outline"
   ],
+  "materials": {
+    "panel": {
+      "color": "paper",
+      "opacity": 80,
+      "opaque": "paper"
+    },
+    "navigation": {
+      "color": "rail",
+      "opacity": 75,
+      "opaque": "rail",
+      "outline": "canvas"
+    },
+    "header": {
+      "color": "rail",
+      "opacity": 75,
+      "opaque": "rail",
+      "outline": "canvas"
+    },
+    "content": {
+      "color": "canvas",
+      "opacity": 100,
+      "opaque": "canvas"
+    },
+    "search": {
+      "color": "control",
+      "opacity": 100,
+      "opaque": "control",
+      "outline": "canvas"
+    },
+    "hover": {
+      "color": "hover",
+      "opacity": 100,
+      "opaque": "hover"
+    },
+    "active": {
+      "color": "surfaceActive",
+      "opacity": 100,
+      "opaque": "surfaceActive"
+    },
+    "pressed": {
+      "color": "surfaceActive",
+      "opacity": 100,
+      "opaque": "surfaceActive"
+    },
+    "focus": {
+      "color": "accent",
+      "opacity": 100,
+      "opaque": "accent"
+    },
+    "highlight": {
+      "color": "text",
+      "opacity": 5,
+      "opaque": "edge"
+    },
+    "stroke": {
+      "color": "outline",
+      "opacity": 100,
+      "opaque": "outline"
+    }
+  },
   "space": [
     0,
     4,

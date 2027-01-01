@@ -33,6 +33,9 @@ export function Toolbar({ children, label }) {
 export function Sidebar({ children, label }) {
     return (_jsx("nav", { className: "ws-sidebar", "aria-label": label, children: children }));
 }
+export function ApplicationRow({ name, selected, onSelect, icon, }) {
+    return (_jsxs("button", { className: "ws-nav-item", type: "button", "aria-pressed": selected, onClick: onSelect, children: [icon && _jsx("span", { "aria-hidden": "true", children: icon }), _jsx("span", { children: name }), selected && _jsx("span", { "aria-hidden": "true", children: "\u2713" })] }));
+}
 export function NavItem({ children, current = false, onClick, }) {
     return (_jsx("button", { className: "ws-nav-item", type: "button", "aria-current": current ? "page" : undefined, onClick: onClick, children: children }));
 }

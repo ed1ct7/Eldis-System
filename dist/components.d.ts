@@ -28,6 +28,12 @@ export declare function SettingsRow({ label, hint, htmlFor, children, stack, }: 
 }): import("react").JSX.Element;
 export declare function Toolbar({ children, label }: Named): import("react").JSX.Element;
 export declare function Sidebar({ children, label }: Named): import("react").JSX.Element;
+export declare function ApplicationRow({ name, selected, onSelect, icon, }: {
+    name: string;
+    selected: boolean;
+    onSelect: () => void;
+    icon?: ReactNode;
+}): import("react").JSX.Element;
 export declare function NavItem({ children, current, onClick, }: {
     current?: boolean;
     onClick: () => void;

@@ -106,6 +106,8 @@ export function parseTheme(value: unknown): Appearance {
   }
   return out;
 }
+export type MaterialRole = keyof typeof system.materials;
+export type MaterialLayer = { color: string; opacity: number; opaque: string };
 export function resolve(
   t: Appearance,
   env: {
@@ -154,7 +156,22 @@ export function resolve(
     x.transparency &&
     x.blur > 0 &&
     !env.reduceTransparency;
+  const colors = { ...palette, accent: overrides?.accent ?? baseAccent };
+  const layers = {} as Record<MaterialRole, MaterialLayer>;
+  for (const role of Object.keys(system.materials) as MaterialRole[]) {
+    const token = system.materials[role];
+    const opaque =
+      colors[
+        surfaceStyle === "outline" && "outline" in token
+          ? token.outline
+          : token.opaque
+      ];
+    layers[role] = glass
+      ? { color: colors[token.color], opacity: token.opacity, opaque }
+      : { color: opaque, opacity: 100, opaque };
+  }
   return {
+    layers,
     preset: id,
     palette,
     accent: overrides?.accent ?? baseAccent,

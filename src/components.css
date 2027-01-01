@@ -1,11 +1,11 @@
 /* All rules are scoped. Import once, then mount ThemeRoot or supply attributes(). */
 [data-ws-preset] {
   --ws-tint: color-mix(in srgb, var(--ws-accent) 13%, var(--ws-canvas));
-  --ws-material-color: var(--ws-rail);
+  --ws-material-color: var(--ws-material-navigation);
   --ws-filter: none;
   --ws-font: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --ws-side-text: var(--ws-sub);
-  --ws-inset: inset 0 1px 0 color-mix(in srgb, var(--ws-text) 5%, transparent);
+  --ws-inset: inset 0 1px 0 var(--ws-material-highlight);
   --ws-motion: var(--ws-fast);
   --ws-elev: 0 12px 48px #02091138;
 }
@@ -13,17 +13,16 @@
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
   [data-ws-preset][data-ws-material="glass"] {
-    --ws-material-color: color-mix(in srgb, var(--ws-rail) 75%, transparent);
     --ws-filter: blur(var(--ws-blur)) saturate(145%);
     --ws-side-text: var(--ws-text);
   }
 }
 [data-ws-surface="solid"] {
-  --ws-material-color: var(--ws-rail);
+  --ws-material-color: var(--ws-material-navigation);
   --ws-filter: none;
 }
 [data-ws-surface="flat"] {
-  --ws-material-color: var(--ws-rail);
+  --ws-material-color: var(--ws-material-navigation);
   --ws-filter: none;
   --ws-elev: none;
   --ws-inset: none;
@@ -59,7 +58,7 @@
   min-width: 0;
 }
 .ws-content {
-  background: var(--ws-canvas);
+  background: var(--ws-material-content);
   padding: var(--ws-gutter);
   min-width: 0;
   container: ws-content / inline-size;
@@ -68,6 +67,9 @@
   background-color: var(--ws-material-color);
   -webkit-backdrop-filter: var(--ws-filter);
   backdrop-filter: var(--ws-filter);
+}
+header.ws-chrome {
+  background-color: var(--ws-material-header);
 }
 .ws-root h1,
 .ws-root h2,
@@ -115,7 +117,7 @@
 }
 .ws-root :focus-visible,
 .ws-segment label:has(input:focus-visible) {
-  outline: var(--ws-focus) solid var(--ws-accent);
+  outline: var(--ws-focus) solid var(--ws-material-focus);
   outline-offset: var(--ws-focus);
 }
 .ws-button,
@@ -133,7 +135,7 @@
   gap: var(--ws-gap);
   padding: var(--ws-s1) var(--ws-inline);
   color: var(--ws-text);
-  border: var(--ws-stroke) solid var(--ws-outline);
+  border: var(--ws-stroke) solid var(--ws-material-stroke);
   background: var(--ws-control-bg);
   border-radius: var(--ws-radius);
   transition:
@@ -152,14 +154,14 @@
   :is(.ws-button, .ws-field, .ws-nav-item, .ws-menu button):hover:not(
     :disabled
   ) {
-  background: var(--ws-hover);
+  background: var(--ws-material-hover);
   border-color: var(--ws-sub);
 }
 .ws-root
   :is(.ws-button, .ws-field, .ws-nav-item, .ws-menu button):active:not(
     :disabled
   ) {
-  background: var(--ws-surface-active);
+  background: var(--ws-material-pressed);
   border-color: var(--ws-sub);
 }
 .ws-root[data-ws-surface="outline"]
@@ -179,14 +181,14 @@
     .ws-button:not([data-variant="primary"]):not([data-variant="ghost"]),
     .ws-field
   ):hover:not(:disabled) {
-  background: var(--ws-hover);
+  background: var(--ws-material-hover);
 }
 .ws-root[data-ws-surface="outline"]
   :is(
     .ws-button:not([data-variant="primary"]):not([data-variant="ghost"]),
     .ws-field
   ):active:not(:disabled) {
-  background: var(--ws-surface-active);
+  background: var(--ws-material-pressed);
 }
 .ws-root .ws-button[data-variant="primary"]:not(:disabled) {
   background: var(--ws-accent);
@@ -233,6 +235,9 @@
   line-height: normal;
   padding-block: 0;
   box-shadow: var(--ws-inset);
+}
+.ws-field[type="search"]:not(:disabled) {
+  background: var(--ws-material-search);
 }
 .ws-field::placeholder {
   color: var(--ws-sub);
@@ -317,6 +322,17 @@
   position: relative;
   text-align: start;
 }
+.ws-nav-item[aria-pressed] {
+  overflow-wrap: anywhere;
+}
+.ws-nav-item[aria-pressed] > span:not([aria-hidden]) {
+  flex: 1;
+  min-width: 0;
+}
+.ws-nav-item[aria-pressed="true"] {
+  background: var(--ws-material-active);
+  font-weight: 600;
+}
 .ws-nav-item[aria-current="page"] {
   color: var(--ws-text);
   background: var(--ws-tint);
@@ -340,6 +356,14 @@
   flex-wrap: wrap;
   gap: var(--ws-gap);
   align-items: center;
+}
+/* Keep the end-aligned popup inside the toolbar when the trigger wraps. */
+.ws-toolbar > .ws-menu {
+  margin-inline-start: auto;
+}
+.ws-toolbar + [role="group"]:has(.ws-nav-item),
+[role="group"]:has(.ws-nav-item) + [role="status"] {
+  margin-block-start: var(--ws-gap);
 }
 .ws-toolbar > .ws-field {
   flex: 1;
@@ -456,12 +480,12 @@
   font-weight: 600;
 }
 .ws-segment input:not(:checked) + span:hover {
-  background: var(--ws-hover);
+  background: var(--ws-material-hover);
 }
 .ws-dialog {
   background: var(--ws-paper);
   color: var(--ws-text);
-  border: 1px solid var(--ws-outline);
+  border: 1px solid var(--ws-material-stroke);
   border-radius: var(--ws-panel-radius);
   padding: var(--ws-gutter);
   width: min(420px, 92%);
@@ -492,7 +516,7 @@
   max-width: 80vw;
   margin-top: var(--ws-s1);
   background: var(--ws-paper);
-  border: 1px solid var(--ws-outline);
+  border: 1px solid var(--ws-material-stroke);
   padding: var(--ws-s1);
   border-radius: var(--ws-radius);
   box-shadow: var(--ws-elev);
@@ -547,7 +571,6 @@
 }
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   [data-ws-preset][data-ws-material] {
-    --ws-material-color: var(--ws-rail) !important;
     --ws-filter: none !important;
   }
 }

@@ -54,7 +54,9 @@ const properties = {
   paletteOverrides: {
     type: "object",
     additionalProperties: false,
-    properties: Object.fromEntries(paletteOverrideKeys.map((k) => [k, hexColor])),
+    properties: Object.fromEntries(
+      paletteOverrideKeys.map((k) => [k, hexColor]),
+    ),
   },
 };
 write(
@@ -150,6 +152,49 @@ for (const k of radii)
   out += block('[data-ws-radius="' + k + '"]', css({ radius: k + "px" }));
 for (let i = 0; i <= 48; i++)
   out += block('[data-ws-blur="' + i + '"]', css({ blur: i + "px" }));
+const roles = entries(spec.materials);
+const paletteVar = (key) =>
+  "var(--ws-" +
+  (key === "control"
+    ? "control-bg"
+    : key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())) +
+  ")";
+const materialCss = (mode) =>
+  css(
+    Object.fromEntries(
+      roles.map(([role, token]) => {
+        const { color, opacity, opaque, outline } = token;
+        if (!Number.isInteger(opacity) || opacity < 0 || opacity > 100)
+          throw Error("Invalid material opacity: " + role);
+        const solid = paletteVar(
+          mode === "outline" ? (outline ?? opaque) : opaque,
+        );
+        return [
+          "material-" + role,
+          mode !== "glass"
+            ? solid
+            : opacity === 100
+              ? paletteVar(color)
+              : `color-mix(in srgb, ${paletteVar(color)} ${opacity}%, transparent)`,
+        ];
+      }),
+    ),
+  );
+out += block("[data-ws-preset]", materialCss("solid"));
+out += block(
+  '[data-ws-preset][data-ws-surface="outline"]',
+  materialCss("outline"),
+);
+out += block(
+  "@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))",
+  block(
+    "@media not (prefers-reduced-transparency: reduce)",
+    block(
+      "@media not (forced-colors: active)",
+      block('[data-ws-preset][data-ws-material="glass"]', materialCss("glass")),
+    ),
+  ),
+);
 write("src/generated.css", out);
 const cap = (s) => s[0].toUpperCase() + s.slice(1),
   snake = (s) => s.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase()),
@@ -168,6 +213,37 @@ let rs =
   en("Accent", accents) +
   en("Density", densities) +
   en("SurfaceStyle", surfaceStyles);
+rs +=
+  en("MaterialRole", keys(spec.materials)) +
+  "impl MaterialRole {pub const ALL: [Self;" +
+  roles.length +
+  "] = [" +
+  roles.map(([k]) => "Self::" + cap(k)).join(",") +
+  "];}" +
+  "impl Theme {pub fn layer(self, role: MaterialRole)->MaterialLayer {let p=self.palette; let (color, opacity, opaque) = match role {" +
+  roles
+    .map(([k, { color, opacity, opaque, outline }]) => {
+      const solid = "p." + snake(opaque);
+      return (
+        "MaterialRole::" +
+        cap(k) +
+        " => (p." +
+        snake(color) +
+        "," +
+        opacity +
+        "," +
+        (outline
+          ? "if self.surface_style == SurfaceStyle::Outline {p." +
+            snake(outline) +
+            "} else {" +
+            solid +
+            "}"
+          : solid) +
+        ")"
+      );
+    })
+    .join(",") +
+  "}; if matches!(self.material,Material::Glass{..}) {MaterialLayer{color,opacity,opaque}} else {MaterialLayer{color:opaque,opacity:100,opaque}}}}";
 const d = spec.defaults;
 rs +=
   "impl Default for Appearance {fn default()->Self {Self{version:" +
@@ -200,7 +276,10 @@ rs +=
 rs +=
   "impl Preset{pub const fn default_surface_style(self)->SurfaceStyle{match self{" +
   entries(spec.presets)
-    .map(([id, p]) => "Self::" + cap(id) + "=>SurfaceStyle::" + cap(p.surfaceStyle))
+    .map(
+      ([id, p]) =>
+        "Self::" + cap(id) + "=>SurfaceStyle::" + cap(p.surfaceStyle),
+    )
     .join(",") +
   "}}pub const fn colors(self,accent:Accent)->Palette{match self{" +
   entries(spec.presets)

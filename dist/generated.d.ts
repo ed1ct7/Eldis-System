@@ -2,6 +2,66 @@ export declare const system: {
     readonly version: 1;
     readonly radii: readonly [0, 4, 6, 8];
     readonly surfaceStyles: readonly ["solid", "glass", "flat", "outline"];
+    readonly materials: {
+        readonly panel: {
+            readonly color: "paper";
+            readonly opacity: 80;
+            readonly opaque: "paper";
+        };
+        readonly navigation: {
+            readonly color: "rail";
+            readonly opacity: 75;
+            readonly opaque: "rail";
+            readonly outline: "canvas";
+        };
+        readonly header: {
+            readonly color: "rail";
+            readonly opacity: 75;
+            readonly opaque: "rail";
+            readonly outline: "canvas";
+        };
+        readonly content: {
+            readonly color: "canvas";
+            readonly opacity: 100;
+            readonly opaque: "canvas";
+        };
+        readonly search: {
+            readonly color: "control";
+            readonly opacity: 100;
+            readonly opaque: "control";
+            readonly outline: "canvas";
+        };
+        readonly hover: {
+            readonly color: "hover";
+            readonly opacity: 100;
+            readonly opaque: "hover";
+        };
+        readonly active: {
+            readonly color: "surfaceActive";
+            readonly opacity: 100;
+            readonly opaque: "surfaceActive";
+        };
+        readonly pressed: {
+            readonly color: "surfaceActive";
+            readonly opacity: 100;
+            readonly opaque: "surfaceActive";
+        };
+        readonly focus: {
+            readonly color: "accent";
+            readonly opacity: 100;
+            readonly opaque: "accent";
+        };
+        readonly highlight: {
+            readonly color: "text";
+            readonly opacity: 5;
+            readonly opaque: "edge";
+        };
+        readonly stroke: {
+            readonly color: "outline";
+            readonly opacity: 100;
+            readonly opaque: "outline";
+        };
+    };
     readonly space: readonly [0, 4, 8, 12, 16, 24, 32, 48];
     readonly type: {
         readonly caption: 12;

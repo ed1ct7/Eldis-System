@@ -264,6 +264,14 @@ pub enum Material {
     Glass { blur: u8 },
     SystemContrast,
 }
+/// Straight RGB and opacity in percent. Use opaque for a non-composited target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MaterialLayer {
+    pub color: Color,
+    pub opacity: u8,
+    pub opaque: Color,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Theme {
     pub preset: Preset,
@@ -415,9 +423,17 @@ impl Theme {
         let (background, foreground, border) = match state {
             State::Disabled => (p.paper, p.text_disabled, p.edge),
             State::Pressed if primary => (p.accent, p.on_accent, p.accent),
-            State::Pressed => (p.surface_active, p.text, p.outline),
+            State::Pressed => (
+                self.layer(MaterialRole::Pressed).color,
+                p.text,
+                self.layer(MaterialRole::Stroke).color,
+            ),
             State::Hover if primary => (p.accent, p.on_accent, p.text),
-            State::Hover => (p.hover, p.text, p.outline),
+            State::Hover => (
+                self.layer(MaterialRole::Hover).color,
+                p.text,
+                self.layer(MaterialRole::Stroke).color,
+            ),
             _ if primary => (p.accent, p.on_accent, p.accent),
             _ => (p.control, p.text, p.outline),
         };
@@ -425,7 +441,7 @@ impl Theme {
             background,
             foreground,
             border,
-            ring: matches!(state, State::Focused).then_some(p.accent),
+            ring: matches!(state, State::Focused).then_some(self.layer(MaterialRole::Focus).color),
         }
     }
     /// Dimensions in DIPs. Supply measured label size so larger fonts and translations can wrap.
@@ -546,6 +562,11 @@ mod tests {
         env.high_contrast = Some(Preset::Contrast.colors(Accent::Auto));
         let t = overridden.resolve(env).unwrap();
         assert_eq!(t.material, Material::SystemContrast);
+        for role in MaterialRole::ALL {
+            let layer = t.layer(role);
+            assert_eq!(layer.color, layer.opaque);
+            assert_eq!(layer.opacity, 100);
+        }
         assert!(!t.motion);
         assert_eq!(t.palette.text, Color(0xffffff));
         assert_eq!(t.palette.canvas, Color(0x000000));

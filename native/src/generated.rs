@@ -32,6 +32,91 @@ pub enum SurfaceStyle {
     Flat,
     Outline,
 }
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum MaterialRole {
+    Panel,
+    Navigation,
+    Header,
+    Content,
+    Search,
+    Hover,
+    Active,
+    Pressed,
+    Focus,
+    Highlight,
+    Stroke,
+}
+impl MaterialRole {
+    pub const ALL: [Self; 11] = [
+        Self::Panel,
+        Self::Navigation,
+        Self::Header,
+        Self::Content,
+        Self::Search,
+        Self::Hover,
+        Self::Active,
+        Self::Pressed,
+        Self::Focus,
+        Self::Highlight,
+        Self::Stroke,
+    ];
+}
+impl Theme {
+    pub fn layer(self, role: MaterialRole) -> MaterialLayer {
+        let p = self.palette;
+        let (color, opacity, opaque) = match role {
+            MaterialRole::Panel => (p.paper, 80, p.paper),
+            MaterialRole::Navigation => (
+                p.rail,
+                75,
+                if self.surface_style == SurfaceStyle::Outline {
+                    p.canvas
+                } else {
+                    p.rail
+                },
+            ),
+            MaterialRole::Header => (
+                p.rail,
+                75,
+                if self.surface_style == SurfaceStyle::Outline {
+                    p.canvas
+                } else {
+                    p.rail
+                },
+            ),
+            MaterialRole::Content => (p.canvas, 100, p.canvas),
+            MaterialRole::Search => (
+                p.control,
+                100,
+                if self.surface_style == SurfaceStyle::Outline {
+                    p.canvas
+                } else {
+                    p.control
+                },
+            ),
+            MaterialRole::Hover => (p.hover, 100, p.hover),
+            MaterialRole::Active => (p.surface_active, 100, p.surface_active),
+            MaterialRole::Pressed => (p.surface_active, 100, p.surface_active),
+            MaterialRole::Focus => (p.accent, 100, p.accent),
+            MaterialRole::Highlight => (p.text, 5, p.edge),
+            MaterialRole::Stroke => (p.outline, 100, p.outline),
+        };
+        if matches!(self.material, Material::Glass { .. }) {
+            MaterialLayer {
+                color,
+                opacity,
+                opaque,
+            }
+        } else {
+            MaterialLayer {
+                color: opaque,
+                opacity: 100,
+                opaque,
+            }
+        }
+    }
+}
 impl Default for Appearance {
     fn default() -> Self {
         Self {

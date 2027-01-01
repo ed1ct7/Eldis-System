@@ -352,3 +352,51 @@
 [data-ws-blur="48"] {
   --ws-blur: 48px;
 }
+[data-ws-preset] {
+  --ws-material-panel: var(--ws-paper);
+  --ws-material-navigation: var(--ws-rail);
+  --ws-material-header: var(--ws-rail);
+  --ws-material-content: var(--ws-canvas);
+  --ws-material-search: var(--ws-control-bg);
+  --ws-material-hover: var(--ws-hover);
+  --ws-material-active: var(--ws-surface-active);
+  --ws-material-pressed: var(--ws-surface-active);
+  --ws-material-focus: var(--ws-accent);
+  --ws-material-highlight: var(--ws-edge);
+  --ws-material-stroke: var(--ws-outline);
+}
+[data-ws-preset][data-ws-surface="outline"] {
+  --ws-material-panel: var(--ws-paper);
+  --ws-material-navigation: var(--ws-canvas);
+  --ws-material-header: var(--ws-canvas);
+  --ws-material-content: var(--ws-canvas);
+  --ws-material-search: var(--ws-canvas);
+  --ws-material-hover: var(--ws-hover);
+  --ws-material-active: var(--ws-surface-active);
+  --ws-material-pressed: var(--ws-surface-active);
+  --ws-material-focus: var(--ws-accent);
+  --ws-material-highlight: var(--ws-edge);
+  --ws-material-stroke: var(--ws-outline);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+@media not (prefers-reduced-transparency: reduce) {
+@media not (forced-colors: active) {
+[data-ws-preset][data-ws-material="glass"] {
+  --ws-material-panel: color-mix(in srgb, var(--ws-paper) 80%, transparent);
+  --ws-material-navigation: color-mix(in srgb, var(--ws-rail) 75%, transparent);
+  --ws-material-header: color-mix(in srgb, var(--ws-rail) 75%, transparent);
+  --ws-material-content: var(--ws-canvas);
+  --ws-material-search: var(--ws-control-bg);
+  --ws-material-hover: var(--ws-hover);
+  --ws-material-active: var(--ws-surface-active);
+  --ws-material-pressed: var(--ws-surface-active);
+  --ws-material-focus: var(--ws-accent);
+  --ws-material-highlight: color-mix(in srgb, var(--ws-text) 5%, transparent);
+  --ws-material-stroke: var(--ws-outline);
+}
+
+}
+
+}
+
+}
