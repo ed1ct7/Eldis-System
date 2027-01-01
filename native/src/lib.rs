@@ -541,6 +541,21 @@ mod tests {
             a.resolve(env).unwrap().material,
             Material::Glass { blur: 28 }
         );
+        let dark = a.resolve(env).unwrap();
+        assert_eq!(dark.layer(MaterialRole::PanelVeilTop).opacity, 14);
+        assert_eq!(dark.layer(MaterialRole::PanelPillActive).opacity, 19);
+        let light = Appearance {
+            preset: Preset::Porcelain,
+            surface_style: Some(SurfaceStyle::Glass),
+            ..a
+        }
+        .resolve(env)
+        .unwrap();
+        assert_eq!(
+            light.layer(MaterialRole::PanelVeilBottom).color,
+            Color(0xEBF2FC)
+        );
+        assert_eq!(light.layer(MaterialRole::GlassRim).opacity, 80);
         let forced_glass = Appearance {
             preset: Preset::Graphite,
             surface_style: Some(SurfaceStyle::Glass),

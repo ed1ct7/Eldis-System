@@ -8,6 +8,152 @@ export declare const system: {
             readonly opacity: 80;
             readonly opaque: "paper";
         };
+        readonly panelVeilTop: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 14;
+            readonly opaque: "paper";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 44;
+            };
+        };
+        readonly panelVeilBottom: {
+            readonly color: "#101622";
+            readonly opacity: 28;
+            readonly opaque: "paper";
+            readonly light: {
+                readonly color: "#EBF2FC";
+                readonly opacity: 26;
+            };
+        };
+        readonly panelPillHover: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 13;
+            readonly opaque: "hover";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 48;
+            };
+        };
+        readonly panelPillActive: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 19;
+            readonly opaque: "surfaceActive";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 68;
+            };
+        };
+        readonly glassRim: {
+            readonly color: "#EBF4FF";
+            readonly opacity: 35;
+            readonly opaque: "outline";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 80;
+            };
+        };
+        readonly panelBackdropTop: {
+            readonly color: "canvas";
+            readonly opacity: 30;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 44;
+            };
+        };
+        readonly panelBackdropBottom: {
+            readonly color: "canvas";
+            readonly opacity: 38;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 52;
+            };
+        };
+        readonly launcherTop: {
+            readonly color: "canvas";
+            readonly opacity: 85;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 86;
+            };
+        };
+        readonly launcherBottom: {
+            readonly color: "canvas";
+            readonly opacity: 89;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 90;
+            };
+        };
+        readonly launcherLight: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 3;
+            readonly opaque: "canvas";
+        };
+        readonly launcherShade: {
+            readonly color: "#000000";
+            readonly opacity: 12;
+            readonly opaque: "canvas";
+        };
+        readonly popupTop: {
+            readonly color: "paper";
+            readonly opacity: 88;
+            readonly opaque: "paper";
+        };
+        readonly popupBottom: {
+            readonly color: "paper";
+            readonly opacity: 92;
+            readonly opaque: "paper";
+        };
+        readonly chip: {
+            readonly color: "paper";
+            readonly opacity: 78;
+            readonly opaque: "paper";
+            readonly light: {
+                readonly color: "paper";
+                readonly opacity: 80;
+            };
+        };
+        readonly chipHover: {
+            readonly color: "hover";
+            readonly opacity: 86;
+            readonly opaque: "hover";
+            readonly light: {
+                readonly color: "hover";
+                readonly opacity: 88;
+            };
+        };
+        readonly chipActive: {
+            readonly color: "surfaceActive";
+            readonly opacity: 92;
+            readonly opaque: "surfaceActive";
+            readonly light: {
+                readonly color: "surfaceActive";
+                readonly opacity: 94;
+            };
+        };
+        readonly glassEdge: {
+            readonly color: "edge";
+            readonly opacity: 38;
+            readonly opaque: "edge";
+            readonly light: {
+                readonly color: "edge";
+                readonly opacity: 48;
+            };
+        };
+        readonly accentEdge: {
+            readonly color: "accent";
+            readonly opacity: 86;
+            readonly opaque: "accent";
+            readonly light: {
+                readonly color: "accent";
+                readonly opacity: 90;
+            };
+        };
         readonly navigation: {
             readonly color: "rail";
             readonly opacity: 75;

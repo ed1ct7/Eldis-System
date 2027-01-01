@@ -354,6 +354,24 @@
 }
 [data-ws-preset] {
   --ws-material-panel: var(--ws-paper);
+  --ws-material-panel-veil-top: var(--ws-paper);
+  --ws-material-panel-veil-bottom: var(--ws-paper);
+  --ws-material-panel-pill-hover: var(--ws-hover);
+  --ws-material-panel-pill-active: var(--ws-surface-active);
+  --ws-material-glass-rim: var(--ws-outline);
+  --ws-material-panel-backdrop-top: var(--ws-canvas);
+  --ws-material-panel-backdrop-bottom: var(--ws-canvas);
+  --ws-material-launcher-top: var(--ws-canvas);
+  --ws-material-launcher-bottom: var(--ws-canvas);
+  --ws-material-launcher-light: var(--ws-canvas);
+  --ws-material-launcher-shade: var(--ws-canvas);
+  --ws-material-popup-top: var(--ws-paper);
+  --ws-material-popup-bottom: var(--ws-paper);
+  --ws-material-chip: var(--ws-paper);
+  --ws-material-chip-hover: var(--ws-hover);
+  --ws-material-chip-active: var(--ws-surface-active);
+  --ws-material-glass-edge: var(--ws-edge);
+  --ws-material-accent-edge: var(--ws-accent);
   --ws-material-navigation: var(--ws-rail);
   --ws-material-header: var(--ws-rail);
   --ws-material-content: var(--ws-canvas);
@@ -367,6 +385,24 @@
 }
 [data-ws-preset][data-ws-surface="outline"] {
   --ws-material-panel: var(--ws-paper);
+  --ws-material-panel-veil-top: var(--ws-paper);
+  --ws-material-panel-veil-bottom: var(--ws-paper);
+  --ws-material-panel-pill-hover: var(--ws-hover);
+  --ws-material-panel-pill-active: var(--ws-surface-active);
+  --ws-material-glass-rim: var(--ws-outline);
+  --ws-material-panel-backdrop-top: var(--ws-canvas);
+  --ws-material-panel-backdrop-bottom: var(--ws-canvas);
+  --ws-material-launcher-top: var(--ws-canvas);
+  --ws-material-launcher-bottom: var(--ws-canvas);
+  --ws-material-launcher-light: var(--ws-canvas);
+  --ws-material-launcher-shade: var(--ws-canvas);
+  --ws-material-popup-top: var(--ws-paper);
+  --ws-material-popup-bottom: var(--ws-paper);
+  --ws-material-chip: var(--ws-paper);
+  --ws-material-chip-hover: var(--ws-hover);
+  --ws-material-chip-active: var(--ws-surface-active);
+  --ws-material-glass-edge: var(--ws-edge);
+  --ws-material-accent-edge: var(--ws-accent);
   --ws-material-navigation: var(--ws-canvas);
   --ws-material-header: var(--ws-canvas);
   --ws-material-content: var(--ws-canvas);
@@ -383,6 +419,55 @@
 @media not (forced-colors: active) {
 [data-ws-preset][data-ws-material="glass"] {
   --ws-material-panel: color-mix(in srgb, var(--ws-paper) 80%, transparent);
+  --ws-material-panel-veil-top: color-mix(in srgb, #FFFFFF 14%, transparent);
+  --ws-material-panel-veil-bottom: color-mix(in srgb, #101622 28%, transparent);
+  --ws-material-panel-pill-hover: color-mix(in srgb, #FFFFFF 13%, transparent);
+  --ws-material-panel-pill-active: color-mix(in srgb, #FFFFFF 19%, transparent);
+  --ws-material-glass-rim: color-mix(in srgb, #EBF4FF 35%, transparent);
+  --ws-material-panel-backdrop-top: color-mix(in srgb, var(--ws-canvas) 30%, transparent);
+  --ws-material-panel-backdrop-bottom: color-mix(in srgb, var(--ws-canvas) 38%, transparent);
+  --ws-material-launcher-top: color-mix(in srgb, var(--ws-canvas) 85%, transparent);
+  --ws-material-launcher-bottom: color-mix(in srgb, var(--ws-canvas) 89%, transparent);
+  --ws-material-launcher-light: color-mix(in srgb, #FFFFFF 3%, transparent);
+  --ws-material-launcher-shade: color-mix(in srgb, #000000 12%, transparent);
+  --ws-material-popup-top: color-mix(in srgb, var(--ws-paper) 88%, transparent);
+  --ws-material-popup-bottom: color-mix(in srgb, var(--ws-paper) 92%, transparent);
+  --ws-material-chip: color-mix(in srgb, var(--ws-paper) 78%, transparent);
+  --ws-material-chip-hover: color-mix(in srgb, var(--ws-hover) 86%, transparent);
+  --ws-material-chip-active: color-mix(in srgb, var(--ws-surface-active) 92%, transparent);
+  --ws-material-glass-edge: color-mix(in srgb, var(--ws-edge) 38%, transparent);
+  --ws-material-accent-edge: color-mix(in srgb, var(--ws-accent) 86%, transparent);
+  --ws-material-navigation: color-mix(in srgb, var(--ws-rail) 75%, transparent);
+  --ws-material-header: color-mix(in srgb, var(--ws-rail) 75%, transparent);
+  --ws-material-content: var(--ws-canvas);
+  --ws-material-search: var(--ws-control-bg);
+  --ws-material-hover: var(--ws-hover);
+  --ws-material-active: var(--ws-surface-active);
+  --ws-material-pressed: var(--ws-surface-active);
+  --ws-material-focus: var(--ws-accent);
+  --ws-material-highlight: color-mix(in srgb, var(--ws-text) 5%, transparent);
+  --ws-material-stroke: var(--ws-outline);
+}
+[data-ws-preset="porcelain"][data-ws-material="glass"] {
+  --ws-material-panel: color-mix(in srgb, var(--ws-paper) 80%, transparent);
+  --ws-material-panel-veil-top: color-mix(in srgb, #FFFFFF 44%, transparent);
+  --ws-material-panel-veil-bottom: color-mix(in srgb, #EBF2FC 26%, transparent);
+  --ws-material-panel-pill-hover: color-mix(in srgb, #FFFFFF 48%, transparent);
+  --ws-material-panel-pill-active: color-mix(in srgb, #FFFFFF 68%, transparent);
+  --ws-material-glass-rim: color-mix(in srgb, #FFFFFF 80%, transparent);
+  --ws-material-panel-backdrop-top: color-mix(in srgb, var(--ws-canvas) 44%, transparent);
+  --ws-material-panel-backdrop-bottom: color-mix(in srgb, var(--ws-canvas) 52%, transparent);
+  --ws-material-launcher-top: color-mix(in srgb, var(--ws-canvas) 86%, transparent);
+  --ws-material-launcher-bottom: color-mix(in srgb, var(--ws-canvas) 90%, transparent);
+  --ws-material-launcher-light: color-mix(in srgb, #FFFFFF 3%, transparent);
+  --ws-material-launcher-shade: color-mix(in srgb, #000000 12%, transparent);
+  --ws-material-popup-top: color-mix(in srgb, var(--ws-paper) 88%, transparent);
+  --ws-material-popup-bottom: color-mix(in srgb, var(--ws-paper) 92%, transparent);
+  --ws-material-chip: color-mix(in srgb, var(--ws-paper) 80%, transparent);
+  --ws-material-chip-hover: color-mix(in srgb, var(--ws-hover) 88%, transparent);
+  --ws-material-chip-active: color-mix(in srgb, var(--ws-surface-active) 94%, transparent);
+  --ws-material-glass-edge: color-mix(in srgb, var(--ws-edge) 48%, transparent);
+  --ws-material-accent-edge: color-mix(in srgb, var(--ws-accent) 90%, transparent);
   --ws-material-navigation: color-mix(in srgb, var(--ws-rail) 75%, transparent);
   --ws-material-header: color-mix(in srgb, var(--ws-rail) 75%, transparent);
   --ws-material-content: var(--ws-canvas);

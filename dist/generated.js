@@ -19,6 +19,152 @@ export const system = {
             "opacity": 80,
             "opaque": "paper"
         },
+        "panelVeilTop": {
+            "color": "#FFFFFF",
+            "opacity": 14,
+            "opaque": "paper",
+            "light": {
+                "color": "#FFFFFF",
+                "opacity": 44
+            }
+        },
+        "panelVeilBottom": {
+            "color": "#101622",
+            "opacity": 28,
+            "opaque": "paper",
+            "light": {
+                "color": "#EBF2FC",
+                "opacity": 26
+            }
+        },
+        "panelPillHover": {
+            "color": "#FFFFFF",
+            "opacity": 13,
+            "opaque": "hover",
+            "light": {
+                "color": "#FFFFFF",
+                "opacity": 48
+            }
+        },
+        "panelPillActive": {
+            "color": "#FFFFFF",
+            "opacity": 19,
+            "opaque": "surfaceActive",
+            "light": {
+                "color": "#FFFFFF",
+                "opacity": 68
+            }
+        },
+        "glassRim": {
+            "color": "#EBF4FF",
+            "opacity": 35,
+            "opaque": "outline",
+            "light": {
+                "color": "#FFFFFF",
+                "opacity": 80
+            }
+        },
+        "panelBackdropTop": {
+            "color": "canvas",
+            "opacity": 30,
+            "opaque": "canvas",
+            "light": {
+                "color": "canvas",
+                "opacity": 44
+            }
+        },
+        "panelBackdropBottom": {
+            "color": "canvas",
+            "opacity": 38,
+            "opaque": "canvas",
+            "light": {
+                "color": "canvas",
+                "opacity": 52
+            }
+        },
+        "launcherTop": {
+            "color": "canvas",
+            "opacity": 85,
+            "opaque": "canvas",
+            "light": {
+                "color": "canvas",
+                "opacity": 86
+            }
+        },
+        "launcherBottom": {
+            "color": "canvas",
+            "opacity": 89,
+            "opaque": "canvas",
+            "light": {
+                "color": "canvas",
+                "opacity": 90
+            }
+        },
+        "launcherLight": {
+            "color": "#FFFFFF",
+            "opacity": 3,
+            "opaque": "canvas"
+        },
+        "launcherShade": {
+            "color": "#000000",
+            "opacity": 12,
+            "opaque": "canvas"
+        },
+        "popupTop": {
+            "color": "paper",
+            "opacity": 88,
+            "opaque": "paper"
+        },
+        "popupBottom": {
+            "color": "paper",
+            "opacity": 92,
+            "opaque": "paper"
+        },
+        "chip": {
+            "color": "paper",
+            "opacity": 78,
+            "opaque": "paper",
+            "light": {
+                "color": "paper",
+                "opacity": 80
+            }
+        },
+        "chipHover": {
+            "color": "hover",
+            "opacity": 86,
+            "opaque": "hover",
+            "light": {
+                "color": "hover",
+                "opacity": 88
+            }
+        },
+        "chipActive": {
+            "color": "surfaceActive",
+            "opacity": 92,
+            "opaque": "surfaceActive",
+            "light": {
+                "color": "surfaceActive",
+                "opacity": 94
+            }
+        },
+        "glassEdge": {
+            "color": "edge",
+            "opacity": 38,
+            "opaque": "edge",
+            "light": {
+                "color": "edge",
+                "opacity": 48
+            }
+        },
+        "accentEdge": {
+            "color": "accent",
+            "opacity": 86,
+            "opaque": "accent",
+            "light": {
+                "color": "accent",
+                "opacity": 90
+            }
+        },
         "navigation": {
             "color": "rail",
             "opacity": 75,

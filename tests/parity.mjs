@@ -9,6 +9,7 @@ for (const preset of Object.keys(system.presets))
       for (const radius of system.radii)
         rows.push({ ...defaults, preset, accent, density, radius });
 rows.push(
+  { ...defaults, preset: "porcelain", surfaceStyle: "glass" },
   { ...defaults, blur: 0 },
   { ...defaults, transparency: false },
   { ...defaults, motion: false },

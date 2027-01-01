@@ -33,9 +33,27 @@ pub enum SurfaceStyle {
     Outline,
 }
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
-#[serde(rename_all = "lowercase")]
+#[serde(rename_all = "camelCase")]
 pub enum MaterialRole {
     Panel,
+    PanelVeilTop,
+    PanelVeilBottom,
+    PanelPillHover,
+    PanelPillActive,
+    GlassRim,
+    PanelBackdropTop,
+    PanelBackdropBottom,
+    LauncherTop,
+    LauncherBottom,
+    LauncherLight,
+    LauncherShade,
+    PopupTop,
+    PopupBottom,
+    Chip,
+    ChipHover,
+    ChipActive,
+    GlassEdge,
+    AccentEdge,
     Navigation,
     Header,
     Content,
@@ -48,8 +66,26 @@ pub enum MaterialRole {
     Stroke,
 }
 impl MaterialRole {
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 29] = [
         Self::Panel,
+        Self::PanelVeilTop,
+        Self::PanelVeilBottom,
+        Self::PanelPillHover,
+        Self::PanelPillActive,
+        Self::GlassRim,
+        Self::PanelBackdropTop,
+        Self::PanelBackdropBottom,
+        Self::LauncherTop,
+        Self::LauncherBottom,
+        Self::LauncherLight,
+        Self::LauncherShade,
+        Self::PopupTop,
+        Self::PopupBottom,
+        Self::Chip,
+        Self::ChipHover,
+        Self::ChipActive,
+        Self::GlassEdge,
+        Self::AccentEdge,
         Self::Navigation,
         Self::Header,
         Self::Content,
@@ -65,11 +101,119 @@ impl MaterialRole {
 impl Theme {
     pub fn layer(self, role: MaterialRole) -> MaterialLayer {
         let p = self.palette;
-        let (color, opacity, opaque) = match role {
-            MaterialRole::Panel => (p.paper, 80, p.paper),
+        let ((color, opacity), opaque) = match role {
+            MaterialRole::Panel => ((p.paper, 80), p.paper),
+            MaterialRole::PanelVeilTop => (
+                if p.light {
+                    (Color(0xFFFFFF), 44)
+                } else {
+                    (Color(0xFFFFFF), 14)
+                },
+                p.paper,
+            ),
+            MaterialRole::PanelVeilBottom => (
+                if p.light {
+                    (Color(0xEBF2FC), 26)
+                } else {
+                    (Color(0x101622), 28)
+                },
+                p.paper,
+            ),
+            MaterialRole::PanelPillHover => (
+                if p.light {
+                    (Color(0xFFFFFF), 48)
+                } else {
+                    (Color(0xFFFFFF), 13)
+                },
+                p.hover,
+            ),
+            MaterialRole::PanelPillActive => (
+                if p.light {
+                    (Color(0xFFFFFF), 68)
+                } else {
+                    (Color(0xFFFFFF), 19)
+                },
+                p.surface_active,
+            ),
+            MaterialRole::GlassRim => (
+                if p.light {
+                    (Color(0xFFFFFF), 80)
+                } else {
+                    (Color(0xEBF4FF), 35)
+                },
+                p.outline,
+            ),
+            MaterialRole::PanelBackdropTop => (
+                if p.light {
+                    (p.canvas, 44)
+                } else {
+                    (p.canvas, 30)
+                },
+                p.canvas,
+            ),
+            MaterialRole::PanelBackdropBottom => (
+                if p.light {
+                    (p.canvas, 52)
+                } else {
+                    (p.canvas, 38)
+                },
+                p.canvas,
+            ),
+            MaterialRole::LauncherTop => (
+                if p.light {
+                    (p.canvas, 86)
+                } else {
+                    (p.canvas, 85)
+                },
+                p.canvas,
+            ),
+            MaterialRole::LauncherBottom => (
+                if p.light {
+                    (p.canvas, 90)
+                } else {
+                    (p.canvas, 89)
+                },
+                p.canvas,
+            ),
+            MaterialRole::LauncherLight => ((Color(0xFFFFFF), 3), p.canvas),
+            MaterialRole::LauncherShade => ((Color(0x000000), 12), p.canvas),
+            MaterialRole::PopupTop => ((p.paper, 88), p.paper),
+            MaterialRole::PopupBottom => ((p.paper, 92), p.paper),
+            MaterialRole::Chip => (
+                if p.light {
+                    (p.paper, 80)
+                } else {
+                    (p.paper, 78)
+                },
+                p.paper,
+            ),
+            MaterialRole::ChipHover => (
+                if p.light {
+                    (p.hover, 88)
+                } else {
+                    (p.hover, 86)
+                },
+                p.hover,
+            ),
+            MaterialRole::ChipActive => (
+                if p.light {
+                    (p.surface_active, 94)
+                } else {
+                    (p.surface_active, 92)
+                },
+                p.surface_active,
+            ),
+            MaterialRole::GlassEdge => (if p.light { (p.edge, 48) } else { (p.edge, 38) }, p.edge),
+            MaterialRole::AccentEdge => (
+                if p.light {
+                    (p.accent, 90)
+                } else {
+                    (p.accent, 86)
+                },
+                p.accent,
+            ),
             MaterialRole::Navigation => (
-                p.rail,
-                75,
+                (p.rail, 75),
                 if self.surface_style == SurfaceStyle::Outline {
                     p.canvas
                 } else {
@@ -77,30 +221,28 @@ impl Theme {
                 },
             ),
             MaterialRole::Header => (
-                p.rail,
-                75,
+                (p.rail, 75),
                 if self.surface_style == SurfaceStyle::Outline {
                     p.canvas
                 } else {
                     p.rail
                 },
             ),
-            MaterialRole::Content => (p.canvas, 100, p.canvas),
+            MaterialRole::Content => ((p.canvas, 100), p.canvas),
             MaterialRole::Search => (
-                p.control,
-                100,
+                (p.control, 100),
                 if self.surface_style == SurfaceStyle::Outline {
                     p.canvas
                 } else {
                     p.control
                 },
             ),
-            MaterialRole::Hover => (p.hover, 100, p.hover),
-            MaterialRole::Active => (p.surface_active, 100, p.surface_active),
-            MaterialRole::Pressed => (p.surface_active, 100, p.surface_active),
-            MaterialRole::Focus => (p.accent, 100, p.accent),
-            MaterialRole::Highlight => (p.text, 5, p.edge),
-            MaterialRole::Stroke => (p.outline, 100, p.outline),
+            MaterialRole::Hover => ((p.hover, 100), p.hover),
+            MaterialRole::Active => ((p.surface_active, 100), p.surface_active),
+            MaterialRole::Pressed => ((p.surface_active, 100), p.surface_active),
+            MaterialRole::Focus => ((p.accent, 100), p.accent),
+            MaterialRole::Highlight => ((p.text, 5), p.edge),
+            MaterialRole::Stroke => ((p.outline, 100), p.outline),
         };
         if matches!(self.material, Material::Glass { .. }) {
             MaterialLayer {

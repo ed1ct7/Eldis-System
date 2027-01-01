@@ -125,8 +125,15 @@ export function resolve(t, env = {}) {
         const opaque = colors[surfaceStyle === "outline" && "outline" in token
             ? token.outline
             : token.opaque];
+        const { color, opacity } = palette.light && "light" in token ? token.light : token;
         layers[role] = glass
-            ? { color: colors[token.color], opacity: token.opacity, opaque }
+            ? {
+                color: color.startsWith("#")
+                    ? color
+                    : colors[color],
+                opacity,
+                opaque,
+            }
             : { color: opaque, opacity: 100, opaque };
     }
     return {

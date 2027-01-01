@@ -29,7 +29,10 @@ try {
       el.append(probe);
       const ctx = document.createElement("canvas").getContext("2d");
       const samples = roles.map((role) => {
-        probe.style.backgroundColor = "var(--ws-material-" + role + ")";
+        probe.style.backgroundColor =
+          "var(--ws-material-" +
+          role.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase()) +
+          ")";
         ctx.clearRect(0, 0, 1, 1);
         ctx.fillStyle = getComputedStyle(probe).backgroundColor;
         ctx.fillRect(0, 0, 1, 1);

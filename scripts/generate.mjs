@@ -159,11 +159,13 @@ const paletteVar = (key) =>
     ? "control-bg"
     : key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase())) +
   ")";
-const materialCss = (mode) =>
+const materialColor = (key) => (key.startsWith("#") ? key : paletteVar(key));
+const materialCss = (mode, light = false) =>
   css(
     Object.fromEntries(
       roles.map(([role, token]) => {
-        const { color, opacity, opaque, outline } = token;
+        const { opaque, outline } = token;
+        const { color, opacity } = (light && token.light) || token;
         if (!Number.isInteger(opacity) || opacity < 0 || opacity > 100)
           throw Error("Invalid material opacity: " + role);
         const solid = paletteVar(
@@ -174,8 +176,8 @@ const materialCss = (mode) =>
           mode !== "glass"
             ? solid
             : opacity === 100
-              ? paletteVar(color)
-              : `color-mix(in srgb, ${paletteVar(color)} ${opacity}%, transparent)`,
+              ? materialColor(color)
+              : `color-mix(in srgb, ${materialColor(color)} ${opacity}%, transparent)`,
         ];
       }),
     ),
@@ -191,7 +193,19 @@ out += block(
     "@media not (prefers-reduced-transparency: reduce)",
     block(
       "@media not (forced-colors: active)",
-      block('[data-ws-preset][data-ws-material="glass"]', materialCss("glass")),
+      block(
+        '[data-ws-preset][data-ws-material="glass"]',
+        materialCss("glass"),
+      ) +
+        entries(spec.presets)
+          .filter(([, p]) => p.light)
+          .map(([id]) =>
+            block(
+              `[data-ws-preset="${id}"][data-ws-material="glass"]`,
+              materialCss("glass", true),
+            ),
+          )
+          .join(""),
     ),
   ),
 );
@@ -214,23 +228,39 @@ let rs =
   en("Density", densities) +
   en("SurfaceStyle", surfaceStyles);
 rs +=
-  en("MaterialRole", keys(spec.materials)) +
+  en("MaterialRole", keys(spec.materials)).replace("lowercase", "camelCase") +
   "impl MaterialRole {pub const ALL: [Self;" +
   roles.length +
   "] = [" +
   roles.map(([k]) => "Self::" + cap(k)).join(",") +
   "];}" +
-  "impl Theme {pub fn layer(self, role: MaterialRole)->MaterialLayer {let p=self.palette; let (color, opacity, opaque) = match role {" +
+  "impl Theme {pub fn layer(self, role: MaterialRole)->MaterialLayer {let p=self.palette; let ((color, opacity), opaque) = match role {" +
   roles
-    .map(([k, { color, opacity, opaque, outline }]) => {
+    .map(([k, { color, opacity, opaque, outline, light }]) => {
+      const pair = (key, alpha) => {
+        if (key.startsWith("#") && !/^#[0-9a-f]{6}$/i.test(key))
+          throw Error("Invalid material color: " + k);
+        return (
+          "(" +
+          (key.startsWith("#") ? hex(key) : "p." + snake(key)) +
+          "," +
+          alpha +
+          ")"
+        );
+      };
+      const dark = pair(color, opacity);
       const solid = "p." + snake(opaque);
       return (
         "MaterialRole::" +
         cap(k) +
-        " => (p." +
-        snake(color) +
-        "," +
-        opacity +
+        " => (" +
+        (light
+          ? "if p.light {" +
+            pair(light.color, light.opacity) +
+            "} else {" +
+            dark +
+            "}"
+          : dark) +
         "," +
         (outline
           ? "if self.surface_style == SurfaceStyle::Outline {p." +

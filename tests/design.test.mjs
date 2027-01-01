@@ -25,6 +25,23 @@ test("Material layers respect overrides and opaque environments", () => {
   });
   assert.equal(layers.focus.color.toLowerCase(), "#abcd12");
   assert.equal(layers.panel.opaque, "#010203");
+  assert.deepEqual(layers.panelVeilBottom, {
+    color: "#101622",
+    opacity: 28,
+    opaque: "#010203",
+  });
+  assert.equal(layers.panelPillHover.opacity, 13);
+  const light = resolve({
+    ...appearance,
+    preset: "porcelain",
+    surfaceStyle: "glass",
+  }).layers;
+  assert.deepEqual(light.panelVeilBottom, {
+    color: "#EBF2FC",
+    opacity: 26,
+    opaque: "#010203",
+  });
+  assert.equal(light.panelPillActive.opacity, 68);
   for (const env of [{ forcedColors: true }, { reduceTransparency: true }]) {
     const theme = resolve(appearance, env);
     for (const layer of Object.values(theme.layers)) {

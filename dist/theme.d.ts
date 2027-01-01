@@ -50,7 +50,7 @@ export declare function resolve(t: Appearance, env?: {
     reduceTransparency?: boolean;
     reduceMotion?: boolean;
 }): {
-    layers: Record<"hover" | "panel" | "navigation" | "header" | "content" | "search" | "active" | "pressed" | "focus" | "highlight" | "stroke", MaterialLayer>;
+    layers: Record<"hover" | "panel" | "panelVeilTop" | "panelVeilBottom" | "panelPillHover" | "panelPillActive" | "glassRim" | "panelBackdropTop" | "panelBackdropBottom" | "launcherTop" | "launcherBottom" | "launcherLight" | "launcherShade" | "popupTop" | "popupBottom" | "chip" | "chipHover" | "chipActive" | "glassEdge" | "accentEdge" | "navigation" | "header" | "content" | "search" | "active" | "pressed" | "focus" | "highlight" | "stroke", MaterialLayer>;
     preset: "glass" | "graphite" | "porcelain" | "oled" | "contrast";
     palette: {
         readonly name: "Стекло";
