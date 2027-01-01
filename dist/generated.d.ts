@@ -215,7 +215,14 @@ export declare const system: {
         readonly section: 16;
         readonly title: 26;
     };
+    readonly statusMarkers: {
+        readonly info: "";
+        readonly busy: "…";
+        readonly success: "✓";
+        readonly error: "!";
+    };
     readonly metrics: {
+        readonly statusHeight: 22;
         readonly small: 28;
         readonly large: 44;
         readonly icon: 16;

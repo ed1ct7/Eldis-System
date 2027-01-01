@@ -36,6 +36,7 @@ import {
   Sidebar,
   NavItem,
   ApplicationRow,
+  ShortStatus,
   Toolbar,
   Segmented,
   Dialog,
@@ -606,7 +607,10 @@ function ApplicationPicker() {
           </p>
         )}
       </div>
-      <p role="status">Выбрано приложение «{selected}»</p>
+      <ShortStatus
+        state="success"
+        message={`Выбрано приложение «${selected}»`}
+      />
     </SettingsSection>
   );
 }

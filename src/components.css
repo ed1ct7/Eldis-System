@@ -351,6 +351,16 @@ header.ws-chrome {
 .ws-nav-item[aria-current="page"] svg {
   color: var(--ws-accent);
 }
+.ws-short-status {
+  min-height: var(--ws-status-height);
+  padding-inline: var(--ws-s1);
+  font-size: var(--ws-font-caption);
+  line-height: var(--ws-status-height);
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: var(--ws-text);
+  background: var(--ws-control-bg);
+}
 .ws-toolbar {
   display: flex;
   flex-wrap: wrap;

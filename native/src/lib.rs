@@ -251,6 +251,26 @@ pub struct Appearance {
     pub palette_overrides: Option<PaletteOverrides>,
 }
 include!("generated.rs");
+
+/// Non-interactive, polite status on an opaque control surface. Keep the
+/// complete localized message for accessibility even if painting clips it.
+impl ShortStatus {
+    pub const fn geometry(self) -> Geometry {
+        Geometry {
+            height: STATUS_HEIGHT,
+            inset: SPACE[1],
+            radius: 0,
+        }
+    }
+
+    pub fn caption(self, message: &str) -> std::borrow::Cow<'_, str> {
+        if self.marker().is_empty() || message.is_empty() {
+            message.into()
+        } else {
+            format!("{} {message}", self.marker()).into()
+        }
+    }
+}
 #[derive(Default, Debug, Clone, Copy)]
 pub struct Environment {
     pub high_contrast: Option<Palette>,

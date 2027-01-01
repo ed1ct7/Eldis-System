@@ -235,7 +235,14 @@ export const system = {
         "section": 16,
         "title": 26
     },
+    "statusMarkers": {
+        "info": "",
+        "busy": "…",
+        "success": "✓",
+        "error": "!"
+    },
     "metrics": {
+        "statusHeight": 22,
         "small": 28,
         "large": 44,
         "icon": 16,

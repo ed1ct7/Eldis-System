@@ -35,7 +35,9 @@
   },
   "space": [0, 4, 8, 12, 16, 24, 32, 48],
   "type": { "caption": 12, "body": 14, "section": 16, "title": 26 },
+  "statusMarkers": { "info": "", "busy": "…", "success": "✓", "error": "!" },
   "metrics": {
+    "statusHeight": 22,
     "small": 28,
     "large": 44,
     "icon": 16,

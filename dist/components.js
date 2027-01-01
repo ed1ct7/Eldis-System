@@ -1,6 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useEffect, useId, useRef, } from "react";
-import { attributes, overrideVars } from "./theme.js";
+import { attributes, overrideVars, system } from "./theme.js";
 export function ThemeRoot({ theme, children, }) {
     const style = overrideVars(theme);
     return (_jsx("div", { ...attributes(theme), style: style, className: "ws-root", children: children }));
@@ -32,6 +32,11 @@ export function Toolbar({ children, label }) {
 }
 export function Sidebar({ children, label }) {
     return (_jsx("nav", { className: "ws-sidebar", "aria-label": label, children: children }));
+}
+/** Announce a localized message without moving focus. Never rely on the marker alone. */
+export function ShortStatus({ state = "info", message, }) {
+    const marker = system.statusMarkers[state];
+    return (_jsxs("div", { role: "status", "aria-atomic": "true", className: "ws-short-status", "data-state": state, children: [marker && message && _jsxs("span", { "aria-hidden": "true", children: [marker, " "] }), message] }));
 }
 export function ApplicationRow({ name, selected, onSelect, icon, }) {
     return (_jsxs("button", { className: "ws-nav-item", type: "button", "aria-pressed": selected, onClick: onSelect, children: [icon && _jsx("span", { "aria-hidden": "true", children: icon }), _jsx("span", { children: name }), selected && _jsx("span", { "aria-hidden": "true", children: "\u2713" })] }));

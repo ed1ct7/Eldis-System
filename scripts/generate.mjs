@@ -274,6 +274,18 @@ rs +=
     })
     .join(",") +
   "}; if matches!(self.material,Material::Glass{..}) {MaterialLayer{color,opacity,opaque}} else {MaterialLayer{color:opaque,opacity:100,opaque}}}}";
+const states = entries(spec.statusMarkers);
+rs +=
+  en("ShortStatus", keys(spec.statusMarkers)) +
+  "impl ShortStatus {pub const ALL: [Self;" +
+  states.length +
+  "] = [" +
+  states.map(([k]) => "Self::" + cap(k)).join(",") +
+  "]; pub const fn marker(self) -> &'static str { match self {" +
+  states
+    .map(([k, mark]) => "Self::" + cap(k) + "=>" + JSON.stringify(mark))
+    .join(",") +
+  "}}}";
 const d = spec.defaults;
 rs +=
   "impl Default for Appearance {fn default()->Self {Self{version:" +

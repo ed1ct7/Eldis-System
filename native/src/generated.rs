@@ -259,6 +259,25 @@ impl Theme {
         }
     }
 }
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum ShortStatus {
+    Info,
+    Busy,
+    Success,
+    Error,
+}
+impl ShortStatus {
+    pub const ALL: [Self; 4] = [Self::Info, Self::Busy, Self::Success, Self::Error];
+    pub const fn marker(self) -> &'static str {
+        match self {
+            Self::Info => "",
+            Self::Busy => "…",
+            Self::Success => "✓",
+            Self::Error => "!",
+        }
+    }
+}
 impl Default for Appearance {
     fn default() -> Self {
         Self {
@@ -444,6 +463,7 @@ pub const CAPTION: u16 = 12;
 pub const BODY: u16 = 14;
 pub const SECTION: u16 = 16;
 pub const TITLE: u16 = 26;
+pub const STATUS_HEIGHT: u16 = 22;
 pub const SMALL: u16 = 28;
 pub const LARGE: u16 = 44;
 pub const ICON: u16 = 16;
