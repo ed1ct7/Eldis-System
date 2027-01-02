@@ -48,7 +48,7 @@
     "generate": "node scripts/generate.mjs",
     "build": "npm run generate && tsc -p tsconfig.json && node scripts/bundle.mjs",
     "check": "node scripts/generate.mjs --check && tsc -p studio/tsconfig.json && node scripts/lint.mjs studio/App.tsx studio/Library.tsx && node --test tests/*.test.mjs && node scripts/quality.mjs --examples",
-    "test:ui": "node tests/browser.mjs && node tests/library.mjs",
+    "test:ui": "node tests/browser.mjs && node tests/library.mjs && node tests/materials.mjs",
     "test:rust": "cargo test --manifest-path native/Cargo.toml --locked",
     "verify": "npm run build && npm run check && npm run test:rust && node tests/parity.mjs && npm run test:ui",
     "verify:all": "npm run verify && npm run test:visual"

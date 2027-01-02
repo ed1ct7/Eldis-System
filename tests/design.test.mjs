@@ -12,6 +12,46 @@ import {
   contrast,
 } from "../dist/index.js";
 import { audit } from "../scripts/lint.mjs";
+test("Material layers respect overrides and opaque environments", () => {
+  const appearance = {
+    ...defaults,
+    paletteOverrides: { rail: "#112233", accent: "#abcd12", paper: "#010203" },
+  };
+  const { layers } = resolve(appearance);
+  assert.deepEqual(layers.navigation, {
+    color: "#112233",
+    opacity: 75,
+    opaque: "#112233",
+  });
+  assert.equal(layers.focus.color.toLowerCase(), "#abcd12");
+  assert.equal(layers.panel.opaque, "#010203");
+  assert.deepEqual(layers.panelVeilBottom, {
+    color: "#101622",
+    opacity: 28,
+    opaque: "#010203",
+  });
+  assert.equal(layers.panelPillHover.opacity, 13);
+  const light = resolve({
+    ...appearance,
+    preset: "porcelain",
+    surfaceStyle: "glass",
+  }).layers;
+  assert.deepEqual(light.panelVeilBottom, {
+    color: "#EBF2FC",
+    opacity: 26,
+    opaque: "#010203",
+  });
+  assert.equal(light.panelPillActive.opacity, 68);
+  for (const env of [{ forcedColors: true }, { reduceTransparency: true }]) {
+    const theme = resolve(appearance, env);
+    for (const layer of Object.values(theme.layers)) {
+      assert.equal(layer.color, layer.opaque);
+      assert.equal(layer.opacity, 100);
+    }
+    if (env.forcedColors)
+      assert.equal(theme.layers.navigation.color, system.presets.contrast.rail);
+  }
+});
 const schema = new Ajv().compile(
   JSON.parse(fs.readFileSync("tokens/appearance.schema.json", "utf8")),
 );
@@ -118,7 +158,9 @@ test("Reduced transparency, zero blur, forced colors, surfaceStyle and reduced m
   assert(!resolve({ ...defaults, surfaceStyle: "solid" }).glass);
   assert(!resolve({ ...defaults, surfaceStyle: "flat" }).glass);
   assert(!resolve({ ...defaults, surfaceStyle: "outline" }).glass);
-  assert(resolve({ ...defaults, preset: "graphite", surfaceStyle: "glass" }).glass);
+  assert(
+    resolve({ ...defaults, preset: "graphite", surfaceStyle: "glass" }).glass,
+  );
   assert.equal(
     attributes({ ...defaults, surfaceStyle: "flat" })["data-ws-surface"],
     "flat",

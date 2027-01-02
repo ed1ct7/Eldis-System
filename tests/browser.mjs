@@ -201,6 +201,42 @@ try {
   await loc("input[value=table]").check();
   await loc("table").waitFor();
   await loc("input[value=search]").check();
+  await loc("input[value=apps]").check();
+  const search = page.getByRole("searchbox", { name: "Поиск приложений" });
+  const status = loc("main .ws-short-status");
+  await search.fill("несуществующее");
+  await page.getByRole("button", { name: "Очистить поиск" }).waitFor();
+  await search.press("Escape");
+  await search.fill("групповой");
+  await search.press("Enter");
+  assert.match(
+    await status.innerText(),
+    /✓ Выбрано приложение «Редактор локальной групповой политики»/,
+  );
+  assert.equal(
+    await search.evaluate((e) => document.activeElement === e),
+    true,
+  );
+  await search.press("Escape");
+  await search.press("Tab");
+  assert.ok(await loc(":focus-visible").count());
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await status.evaluate((e) => {
+      const css = getComputedStyle(e);
+      return [
+        css.minHeight,
+        css.paddingLeft,
+        css.fontSize,
+        e.scrollWidth <= e.clientWidth,
+      ];
+    });
+    assert.deepEqual(dimensions, ["22px", "4px", "12px", true]);
+    await status
+      .locator("..")
+      .screenshot({ path: snaps + "status-" + width + ".png" });
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
   await menu(4);
   await loc("#app-main-0").selectOption({ index: 1 });
   await menu(5);

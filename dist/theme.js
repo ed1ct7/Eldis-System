@@ -118,7 +118,26 @@ export function resolve(t, env = {}) {
         x.transparency &&
         x.blur > 0 &&
         !env.reduceTransparency;
+    const colors = { ...palette, accent: overrides?.accent ?? baseAccent };
+    const layers = {};
+    for (const role of Object.keys(system.materials)) {
+        const token = system.materials[role];
+        const opaque = colors[surfaceStyle === "outline" && "outline" in token
+            ? token.outline
+            : token.opaque];
+        const { color, opacity } = palette.light && "light" in token ? token.light : token;
+        layers[role] = glass
+            ? {
+                color: color.startsWith("#")
+                    ? color
+                    : colors[color],
+                opacity,
+                opaque,
+            }
+            : { color: opaque, opacity: 100, opaque };
+    }
     return {
+        layers,
         preset: id,
         palette,
         accent: overrides?.accent ?? baseAccent,

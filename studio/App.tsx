@@ -35,6 +35,8 @@ import {
   Toggle,
   Sidebar,
   NavItem,
+  ApplicationRow,
+  ShortStatus,
   Toolbar,
   Segmented,
   Dialog,
@@ -544,6 +546,74 @@ function AppPage({ index }: { index: number }) {
     </>
   );
 }
+const applications = [
+  { name: "Проводник", icon: PanelsTopLeft, pinned: true },
+  { name: "Блокнот", icon: FileText, pinned: true },
+  { name: "Монитор ресурсов", icon: Monitor, pinned: true },
+  {
+    name: "Редактор локальной групповой политики",
+    icon: BookOpen,
+    pinned: false,
+  },
+];
+function ApplicationPicker() {
+  const [query, search] = useState("");
+  const [selected, select] = useState(applications[0].name);
+  const results = applications.filter(({ name }) =>
+    name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <SettingsSection title="Выбор приложения">
+      <Toolbar label="Поиск и закреплённые приложения">
+        <TextField
+          type="search"
+          aria-label="Поиск приложений"
+          placeholder="Поиск приложений"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") search("");
+            if (e.key === "Enter" && results.length === 1)
+              select(results[0].name);
+          }}
+        />
+        <DisclosureMenu
+          label="Закреплённые"
+          items={applications
+            .filter((app) => app.pinned)
+            .map(({ name }) => ({
+              label: name,
+              action: () => {
+                search("");
+                select(name);
+              },
+            }))}
+        />
+      </Toolbar>
+      <div role="group" aria-label="Результаты поиска">
+        {results.map(({ name, icon: Icon }) => (
+          <ApplicationRow
+            key={name}
+            name={name}
+            icon={<Icon />}
+            selected={name === selected}
+            onSelect={() => select(name)}
+          />
+        ))}
+        {!results.length && (
+          <p role="status">
+            Ничего не найдено.{" "}
+            <Button onClick={() => search("")}>Очистить поиск</Button>
+          </p>
+        )}
+      </div>
+      <ShortStatus
+        state="success"
+        message={`Выбрано приложение «${selected}»`}
+      />
+    </SettingsSection>
+  );
+}
 function Layouts() {
   const [layout, set] = useState("list"),
     [selected, pick] = useState(0),
@@ -584,47 +654,52 @@ function Layouts() {
             { id: "list", label: "Список и детали" },
             { id: "table", label: "Таблица" },
             { id: "search", label: "Поиск" },
+            { id: "apps", label: "Приложения" },
           ]}
         />
       </SettingsSection>
-      <div className="layout-sample">
-        <TextField
-          placeholder="Поиск раздела"
-          type="search"
-          aria-label="Поиск раздела"
-          value={filter}
-          onChange={(e) => search(e.target.value)}
-        />
-        {layout === "table" ? (
-          <DataTable
-            label="Материалы"
-            columns={["Название", "Категория"]}
-            empty="Нет совпадений"
-            rows={items.map(({ s, i }) => ({
-              id: s,
-              cells: [s, i === 2 ? "Компоненты" : "Основы"],
-            }))}
+      {layout === "apps" ? (
+        <ApplicationPicker />
+      ) : (
+        <div className="layout-sample">
+          <TextField
+            placeholder="Поиск раздела"
+            type="search"
+            aria-label="Поиск раздела"
+            value={filter}
+            onChange={(e) => search(e.target.value)}
           />
-        ) : (
-          <div className={"explorer " + layout}>
-            <Sidebar label="Результаты">
-              {items.map(({ s, i }) => (
-                <NavItem
-                  current={i === selected}
-                  key={s}
-                  onClick={() => pick(i)}
-                >
-                  <FileText />
-                  {s}
-                  <ChevronRight />
-                </NavItem>
-              ))}
-              {items.length === 0 && <p>Нет совпадений</p>}
-            </Sidebar>
-            {items.some((r) => r.i === selected) && detail}
-          </div>
-        )}
-      </div>
+          {layout === "table" ? (
+            <DataTable
+              label="Материалы"
+              columns={["Название", "Категория"]}
+              empty="Нет совпадений"
+              rows={items.map(({ s, i }) => ({
+                id: s,
+                cells: [s, i === 2 ? "Компоненты" : "Основы"],
+              }))}
+            />
+          ) : (
+            <div className={"explorer " + layout}>
+              <Sidebar label="Результаты">
+                {items.map(({ s, i }) => (
+                  <NavItem
+                    current={i === selected}
+                    key={s}
+                    onClick={() => pick(i)}
+                  >
+                    <FileText />
+                    {s}
+                    <ChevronRight />
+                  </NavItem>
+                ))}
+                {items.length === 0 && <p>Нет совпадений</p>}
+              </Sidebar>
+              {items.some((r) => r.i === selected) && detail}
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 }

@@ -6,7 +6,7 @@ import {
   type ReactNode,
   type ComponentPropsWithoutRef,
 } from "react";
-import { attributes, overrideVars, type Appearance } from "./theme.js";
+import { attributes, overrideVars, system, type Appearance } from "./theme.js";
 type Children = { children: ReactNode };
 type Named = Children & { label: string };
 export function ThemeRoot({
@@ -142,6 +142,51 @@ export function Sidebar({ children, label }: Named) {
     <nav className="ws-sidebar" aria-label={label}>
       {children}
     </nav>
+  );
+}
+/** Announce a localized message without moving focus. Never rely on the marker alone. */
+export function ShortStatus({
+  state = "info",
+  message,
+}: {
+  state?: keyof typeof system.statusMarkers;
+  message: string;
+}) {
+  const marker = system.statusMarkers[state];
+  return (
+    <div
+      role="status"
+      aria-atomic="true"
+      className="ws-short-status"
+      data-state={state}
+    >
+      {marker && message && <span aria-hidden="true">{marker} </span>}
+      {message}
+    </div>
+  );
+}
+export function ApplicationRow({
+  name,
+  selected,
+  onSelect,
+  icon,
+}: {
+  name: string;
+  selected: boolean;
+  onSelect: () => void;
+  icon?: ReactNode;
+}) {
+  return (
+    <button
+      className="ws-nav-item"
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+    >
+      {icon && <span aria-hidden="true">{icon}</span>}
+      <span>{name}</span>
+      {selected && <span aria-hidden="true">✓</span>}
+    </button>
   );
 }
 export function NavItem({

@@ -251,6 +251,26 @@ pub struct Appearance {
     pub palette_overrides: Option<PaletteOverrides>,
 }
 include!("generated.rs");
+
+/// Non-interactive, polite status on an opaque control surface. Keep the
+/// complete localized message for accessibility even if painting clips it.
+impl ShortStatus {
+    pub const fn geometry(self) -> Geometry {
+        Geometry {
+            height: STATUS_HEIGHT,
+            inset: SPACE[1],
+            radius: 0,
+        }
+    }
+
+    pub fn caption(self, message: &str) -> std::borrow::Cow<'_, str> {
+        if self.marker().is_empty() || message.is_empty() {
+            message.into()
+        } else {
+            format!("{} {message}", self.marker()).into()
+        }
+    }
+}
 #[derive(Default, Debug, Clone, Copy)]
 pub struct Environment {
     pub high_contrast: Option<Palette>,
@@ -264,6 +284,14 @@ pub enum Material {
     Glass { blur: u8 },
     SystemContrast,
 }
+/// Straight RGB and opacity in percent. Use opaque for a non-composited target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MaterialLayer {
+    pub color: Color,
+    pub opacity: u8,
+    pub opaque: Color,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct Theme {
     pub preset: Preset,
@@ -415,9 +443,17 @@ impl Theme {
         let (background, foreground, border) = match state {
             State::Disabled => (p.paper, p.text_disabled, p.edge),
             State::Pressed if primary => (p.accent, p.on_accent, p.accent),
-            State::Pressed => (p.surface_active, p.text, p.outline),
+            State::Pressed => (
+                self.layer(MaterialRole::Pressed).color,
+                p.text,
+                self.layer(MaterialRole::Stroke).color,
+            ),
             State::Hover if primary => (p.accent, p.on_accent, p.text),
-            State::Hover => (p.hover, p.text, p.outline),
+            State::Hover => (
+                self.layer(MaterialRole::Hover).color,
+                p.text,
+                self.layer(MaterialRole::Stroke).color,
+            ),
             _ if primary => (p.accent, p.on_accent, p.accent),
             _ => (p.control, p.text, p.outline),
         };
@@ -425,7 +461,7 @@ impl Theme {
             background,
             foreground,
             border,
-            ring: matches!(state, State::Focused).then_some(p.accent),
+            ring: matches!(state, State::Focused).then_some(self.layer(MaterialRole::Focus).color),
         }
     }
     /// Dimensions in DIPs. Supply measured label size so larger fonts and translations can wrap.
@@ -525,6 +561,21 @@ mod tests {
             a.resolve(env).unwrap().material,
             Material::Glass { blur: 28 }
         );
+        let dark = a.resolve(env).unwrap();
+        assert_eq!(dark.layer(MaterialRole::PanelVeilTop).opacity, 14);
+        assert_eq!(dark.layer(MaterialRole::PanelPillActive).opacity, 19);
+        let light = Appearance {
+            preset: Preset::Porcelain,
+            surface_style: Some(SurfaceStyle::Glass),
+            ..a
+        }
+        .resolve(env)
+        .unwrap();
+        assert_eq!(
+            light.layer(MaterialRole::PanelVeilBottom).color,
+            Color(0xEBF2FC)
+        );
+        assert_eq!(light.layer(MaterialRole::GlassRim).opacity, 80);
         let forced_glass = Appearance {
             preset: Preset::Graphite,
             surface_style: Some(SurfaceStyle::Glass),
@@ -546,6 +597,11 @@ mod tests {
         env.high_contrast = Some(Preset::Contrast.colors(Accent::Auto));
         let t = overridden.resolve(env).unwrap();
         assert_eq!(t.material, Material::SystemContrast);
+        for role in MaterialRole::ALL {
+            let layer = t.layer(role);
+            assert_eq!(layer.color, layer.opaque);
+            assert_eq!(layer.opacity, 100);
+        }
         assert!(!t.motion);
         assert_eq!(t.palette.text, Color(0xffffff));
         assert_eq!(t.palette.canvas, Color(0x000000));

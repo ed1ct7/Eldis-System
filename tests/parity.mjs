@@ -9,6 +9,7 @@ for (const preset of Object.keys(system.presets))
       for (const radius of system.radii)
         rows.push({ ...defaults, preset, accent, density, radius });
 rows.push(
+  { ...defaults, preset: "porcelain", surfaceStyle: "glass" },
   { ...defaults, blur: 0 },
   { ...defaults, transparency: false },
   { ...defaults, motion: false },
@@ -28,6 +29,7 @@ rows.push(
       canvas: "#0B0F0C",
       text: "#8CFF9E",
       accent: "#00FF66",
+      onAccent: "#142536",
       surfaceActive: "#12241A",
       textDisabled: "#4F785A",
     },
@@ -58,6 +60,19 @@ assert.equal(native.length, rows.length);
 rows.forEach((v, i) => {
   const t = resolve(v);
   assert.deepEqual(native[i], {
+    statuses: Object.entries(system.statusMarkers).map(([state, marker]) => [
+      state,
+      marker ? marker + " Результат" : "Результат",
+      system.metrics.statusHeight,
+      system.space[1],
+      system.type.caption,
+    ]),
+    layers: Object.entries(t.layers).map(([role, layer]) => [
+      role,
+      hex(layer.color),
+      layer.opacity,
+      hex(layer.opaque),
+    ]),
     accent: hex(t.accent),
     onAccent: hex(t.onAccent),
     canvas: hex(t.palette.canvas),

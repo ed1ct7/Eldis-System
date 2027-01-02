@@ -2,6 +2,212 @@ export declare const system: {
     readonly version: 1;
     readonly radii: readonly [0, 4, 6, 8];
     readonly surfaceStyles: readonly ["solid", "glass", "flat", "outline"];
+    readonly materials: {
+        readonly panel: {
+            readonly color: "paper";
+            readonly opacity: 80;
+            readonly opaque: "paper";
+        };
+        readonly panelVeilTop: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 14;
+            readonly opaque: "paper";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 44;
+            };
+        };
+        readonly panelVeilBottom: {
+            readonly color: "#101622";
+            readonly opacity: 28;
+            readonly opaque: "paper";
+            readonly light: {
+                readonly color: "#EBF2FC";
+                readonly opacity: 26;
+            };
+        };
+        readonly panelPillHover: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 13;
+            readonly opaque: "hover";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 48;
+            };
+        };
+        readonly panelPillActive: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 19;
+            readonly opaque: "surfaceActive";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 68;
+            };
+        };
+        readonly glassRim: {
+            readonly color: "#EBF4FF";
+            readonly opacity: 35;
+            readonly opaque: "outline";
+            readonly light: {
+                readonly color: "#FFFFFF";
+                readonly opacity: 80;
+            };
+        };
+        readonly panelBackdropTop: {
+            readonly color: "canvas";
+            readonly opacity: 30;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 44;
+            };
+        };
+        readonly panelBackdropBottom: {
+            readonly color: "canvas";
+            readonly opacity: 38;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 52;
+            };
+        };
+        readonly launcherTop: {
+            readonly color: "canvas";
+            readonly opacity: 85;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 86;
+            };
+        };
+        readonly launcherBottom: {
+            readonly color: "canvas";
+            readonly opacity: 89;
+            readonly opaque: "canvas";
+            readonly light: {
+                readonly color: "canvas";
+                readonly opacity: 90;
+            };
+        };
+        readonly launcherLight: {
+            readonly color: "#FFFFFF";
+            readonly opacity: 3;
+            readonly opaque: "canvas";
+        };
+        readonly launcherShade: {
+            readonly color: "#000000";
+            readonly opacity: 12;
+            readonly opaque: "canvas";
+        };
+        readonly popupTop: {
+            readonly color: "paper";
+            readonly opacity: 88;
+            readonly opaque: "paper";
+        };
+        readonly popupBottom: {
+            readonly color: "paper";
+            readonly opacity: 92;
+            readonly opaque: "paper";
+        };
+        readonly chip: {
+            readonly color: "paper";
+            readonly opacity: 78;
+            readonly opaque: "paper";
+            readonly light: {
+                readonly color: "paper";
+                readonly opacity: 80;
+            };
+        };
+        readonly chipHover: {
+            readonly color: "hover";
+            readonly opacity: 86;
+            readonly opaque: "hover";
+            readonly light: {
+                readonly color: "hover";
+                readonly opacity: 88;
+            };
+        };
+        readonly chipActive: {
+            readonly color: "surfaceActive";
+            readonly opacity: 92;
+            readonly opaque: "surfaceActive";
+            readonly light: {
+                readonly color: "surfaceActive";
+                readonly opacity: 94;
+            };
+        };
+        readonly glassEdge: {
+            readonly color: "edge";
+            readonly opacity: 38;
+            readonly opaque: "edge";
+            readonly light: {
+                readonly color: "edge";
+                readonly opacity: 48;
+            };
+        };
+        readonly accentEdge: {
+            readonly color: "accent";
+            readonly opacity: 86;
+            readonly opaque: "accent";
+            readonly light: {
+                readonly color: "accent";
+                readonly opacity: 90;
+            };
+        };
+        readonly navigation: {
+            readonly color: "rail";
+            readonly opacity: 75;
+            readonly opaque: "rail";
+            readonly outline: "canvas";
+        };
+        readonly header: {
+            readonly color: "rail";
+            readonly opacity: 75;
+            readonly opaque: "rail";
+            readonly outline: "canvas";
+        };
+        readonly content: {
+            readonly color: "canvas";
+            readonly opacity: 100;
+            readonly opaque: "canvas";
+        };
+        readonly search: {
+            readonly color: "control";
+            readonly opacity: 100;
+            readonly opaque: "control";
+            readonly outline: "canvas";
+        };
+        readonly hover: {
+            readonly color: "hover";
+            readonly opacity: 100;
+            readonly opaque: "hover";
+        };
+        readonly active: {
+            readonly color: "surfaceActive";
+            readonly opacity: 100;
+            readonly opaque: "surfaceActive";
+        };
+        readonly pressed: {
+            readonly color: "surfaceActive";
+            readonly opacity: 100;
+            readonly opaque: "surfaceActive";
+        };
+        readonly focus: {
+            readonly color: "accent";
+            readonly opacity: 100;
+            readonly opaque: "accent";
+        };
+        readonly highlight: {
+            readonly color: "text";
+            readonly opacity: 5;
+            readonly opaque: "edge";
+        };
+        readonly stroke: {
+            readonly color: "outline";
+            readonly opacity: 100;
+            readonly opaque: "outline";
+        };
+    };
     readonly space: readonly [0, 4, 8, 12, 16, 24, 32, 48];
     readonly type: {
         readonly caption: 12;
@@ -9,7 +215,14 @@ export declare const system: {
         readonly section: 16;
         readonly title: 26;
     };
+    readonly statusMarkers: {
+        readonly info: "";
+        readonly busy: "…";
+        readonly success: "✓";
+        readonly error: "!";
+    };
     readonly metrics: {
+        readonly statusHeight: 22;
         readonly small: 28;
         readonly large: 44;
         readonly icon: 16;

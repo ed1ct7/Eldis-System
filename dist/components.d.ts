@@ -1,5 +1,5 @@
 import { type ReactNode, type ComponentPropsWithoutRef } from "react";
-import { type Appearance } from "./theme.js";
+import { system, type Appearance } from "./theme.js";
 type Children = {
     children: ReactNode;
 };
@@ -28,6 +28,17 @@ export declare function SettingsRow({ label, hint, htmlFor, children, stack, }: 
 }): import("react").JSX.Element;
 export declare function Toolbar({ children, label }: Named): import("react").JSX.Element;
 export declare function Sidebar({ children, label }: Named): import("react").JSX.Element;
+/** Announce a localized message without moving focus. Never rely on the marker alone. */
+export declare function ShortStatus({ state, message, }: {
+    state?: keyof typeof system.statusMarkers;
+    message: string;
+}): import("react").JSX.Element;
+export declare function ApplicationRow({ name, selected, onSelect, icon, }: {
+    name: string;
+    selected: boolean;
+    onSelect: () => void;
+    icon?: ReactNode;
+}): import("react").JSX.Element;
 export declare function NavItem({ children, current, onClick, }: {
     current?: boolean;
     onClick: () => void;
